@@ -34,8 +34,8 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
         {icon}
         <h3 className="font-semibold text-base">{title}</h3>
       </div>
-      <div className="text-sm text-muted-foreground prose prose-sm max-w-none bg-muted/50 p-3 rounded-md">
-        {children ? <p>{children}</p> : <p className="italic">No information provided.</p>}
+      <div className="text-sm text-muted-foreground prose prose-sm max-w-none bg-muted/50 p-3 rounded-md whitespace-pre-wrap">
+        {children ? <div>{children}</div> : <p className="italic">No information provided.</p>}
       </div>
     </div>
   )

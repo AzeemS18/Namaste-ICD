@@ -27,7 +27,7 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
         {icon}
         <h3 className="font-semibold text-base">{title}</h3>
       </div>
-      <div className="text-sm text-muted-foreground prose prose-sm max-w-none">
+      <div className="text-sm text-muted-foreground prose prose-sm max-w-none whitespace-pre-wrap">
         {children}
       </div>
     </div>
@@ -59,13 +59,13 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
             <Separator />
             
             <Section title="Condition Description" icon={<BookText className="h-5 w-5 text-primary" />}>
-              <p>{topSuggestion.detailedDescription}</p>
+              <div>{topSuggestion.detailedDescription}</div>
             </Section>
 
             <Separator />
 
             <Section title="Suggested Prescription" icon={<Pill className="h-5 w-5 text-primary" />}>
-                <p>{topSuggestion.prescription}</p>
+                <div>{topSuggestion.prescription}</div>
             </Section>
 
            </CardContent>

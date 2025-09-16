@@ -9,28 +9,11 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { SuggestIcdCodesInputSchema, SuggestIcdCodesOutputSchema } from '@/lib/types';
+export type { SuggestIcdCodesInput, SuggestIcdCodesOutput } from '@/lib/types';
 
-const SuggestIcdCodesInputSchema = z.object({
-  diagnosis: z.string().describe('The diagnosis to find ICD-11/TM2 codes for.'),
-  system: z.string().describe('The traditional medicine system (Ayurveda, Unani, Siddha, Homeopathy).'),
-});
-export type SuggestIcdCodesInput = z.infer<typeof SuggestIcdCodesInputSchema>;
 
-const SuggestIcdCodesOutputSchema = z.object({
-  suggestedCodes: z.array(
-    z.object({
-      code: z.string().describe('The suggested ICD-11/TM2 code.'),
-      description: z.string().describe('The description of the code.'),
-      standard: z.string().describe('The standard the code belongs to (e.g., "ICD-11 TM2" or "ICD-11 MMS").'),
-      confidence: z.number().describe('A confidence score (0-1) for the suggestion.'),
-      detailedDescription: z.string().describe('A detailed description of the disease/condition.'),
-      prescription: z.string().describe('A suggested prescription including lifestyle, diet, and herbal recommendations based on the traditional medicine system.'),
-    })
-  ).describe('An array of suggested ICD-11/TM2 codes with descriptions and confidence scores.'),
-});
-export type SuggestIcdCodesOutput = z.infer<typeof SuggestIcdCodesOutputSchema>;
-
-export async function suggestIcdCodes(input: SuggestIcdCodesInput): Promise<SuggestIcdCodesOutput> {
+export async function suggestIcdCodes(input: z.infer<typeof SuggestIcdCodesInputSchema>): Promise<z.infer<typeof SuggestIcdCodesOutputSchema>> {
   return suggestIcdCodesFlow(input);
 }
 
@@ -56,7 +39,30 @@ You will be given a diagnosis and the traditional medicine system it belongs to 
     *   **Only if no suitable TM2 code exists**, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that represents the clinical correlation.
     *   If you provide a biomedical code, you MUST set the 'standard' output field to "ICD-11 MMS".
 
-For the best-matching code (whether TM2 or MMS), provide a brief, relevant description and prescription based on the specified traditional system.
+**Output Formatting Instructions:**
+
+*   **Condition Description:** Provide the 'detailedDescription' as a bulleted list explaining the condition.
+*   **Prescription:** Provide the 'prescription' as a structured, multi-line text with clear headings and bullet points. Follow this EXACT format:
+
+    **1. Lifestyle Guidelines:**
+    *   General habits (rest, sleep, exercise, yoga, meditation, stress management).
+    *   Avoidances (e.g., overexertion, smoking, alcohol, irregular food habits).
+
+    **2. Dietary Recommendations:**
+    *   Foods to include (light, easily digestible, system-specific foods).
+    *   Foods to avoid (heavy, oily, spicy, cold, raw, or dosha-aggravating foods).
+
+    **3. Herbal / Pharmacological Remedies:**
+    *   Key herbs or formulations specific to the system (e.g., Kutki in Ayurveda, Isabgol in Unani, Neeradi Mooligai in Siddha).
+    *   Indicate purpose (e.g., hepatoprotective, diuretic, anti-inflammatory).
+
+    **4. Therapeutic / Regimental Therapies (if applicable):**
+    *   Ayurveda: Panchakarma (Virechana, Swedana).
+    *   Siddha: Varmam, Thokkanam.
+    *   Unani: Ilaj-bit-Tadbeer (Hijama, Hammam, Riyazat).
+
+    **5. Practitioner Note:**
+    *   "Consult a qualified practitioner for dosage and personalized treatment."
 
 Diagnosis: {{{diagnosis}}}
 System: {{{system}}}
