@@ -23,10 +23,6 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Leaf, Droplets, Scale, Shield } from "lucide-react";
 import type { SystemOption } from "@/lib/types";
-import { Combobox } from "@/components/ui/combobox";
-import { useEffect, useState, useCallback } from "react";
-import { suggestDiagnoses } from "@/ai/flows/suggest-diagnoses";
-import { useDebounce } from "@/hooks/use-debounce";
 
 const formSchema = z.object({
   patientId: z.string().min(1, "Patient ID is required."),
@@ -59,36 +55,6 @@ export function MappingForm({ onSubmit, isLoading }: MappingFormProps) {
       system: "Ayurveda",
     },
   });
-
-  const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(false);
-  const diagnosisQuery = useDebounce(form.watch('diagnosis'), 300);
-  const system = form.watch('system');
-
-  const getSuggestions = useCallback(async (query: string, sys: string) => {
-    if (query.length < 3) {
-      setSuggestions([]);
-      return;
-    }
-    setIsSuggestionsLoading(true);
-    try {
-      const result = await suggestDiagnoses({ query, system: sys });
-      // The AI might return the query itself as a suggestion, filter it out.
-      const filteredSuggestions = result.suggestions.filter(
-        (s) => s.toLowerCase() !== query.toLowerCase()
-      );
-      setSuggestions(filteredSuggestions);
-    } catch (error) {
-      console.error("Failed to fetch suggestions:", error);
-      setSuggestions([]);
-    } finally {
-      setIsSuggestionsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    getSuggestions(diagnosisQuery, system);
-  }, [diagnosisQuery, system, getSuggestions]);
 
   return (
     <Card className="shadow-lg">
@@ -140,16 +106,10 @@ export function MappingForm({ onSubmit, isLoading }: MappingFormProps) {
               control={form.control}
               name="diagnosis"
               render={({ field }) => (
-                <FormItem className="flex flex-col">
+                <FormItem>
                   <FormLabel>Diagnosis</FormLabel>
                   <FormControl>
-                     <Combobox
-                        options={suggestions.map(s => ({ value: s, label: s }))}
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="e.g., Ama Vata"
-                        isLoading={isSuggestionsLoading}
-                      />
+                    <Input placeholder="e.g., Ama Vata" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
