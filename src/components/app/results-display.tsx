@@ -45,7 +45,7 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
            <CardHeader>
              <CardTitle className="font-headline">Mapping Result</CardTitle>
              <CardDescription>
-               Top AI-powered suggestion for patient '{originalQuery.patientId}'.
+               Top suggestion for patient '{originalQuery.patientId}'.
              </CardDescription>
            </CardHeader>
            <CardContent className="space-y-4">
