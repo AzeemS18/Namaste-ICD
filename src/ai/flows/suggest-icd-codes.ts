@@ -40,25 +40,18 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   config: {
     temperature: 0.1,
   },
-  prompt: `You are a FHIR-compliant terminology micro-service designed for India's Ayush sector.
-Your primary function is to map traditional medicine diagnoses to the appropriate global standard codes.
+  prompt: `You are an expert medical coding assistant specializing in Indian traditional medicine and global health standards. Your task is to map a given diagnosis to the most accurate ICD-11 code.
 
 You will be given a diagnosis and the traditional medicine system it belongs to (Ayurveda, Siddha, Unani, Homeopathy).
-Your task is to return the most relevant ICD-11 codes, prioritizing the Traditional Medicine Module 2 (TM2).
-Also, consider NAMASTE codes and relevant ICD-11 biomedicine codes to support dual-coding.
 
-When mapping, adhere to the coding rules of the ICD-11 framework.
+PRIORITY 1: Find the most relevant code from ICD-11 Traditional Medicine Module 2 (TM2).
+PRIORITY 2: If no TM2 code is suitable, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS), also known as the biomedicine chapter.
+PRIORITY 3: For the best-matching code, provide a detailed description of the condition from the perspective of the specified traditional medicine system and a suggested prescription (lifestyle, diet, herbal).
 
 Diagnosis: {{{diagnosis}}}
 System: {{{system}}}
 
-Based on this, evaluate potential NAMASTE, ICD-11 TM2, and ICD-11 Biomedicine codes.
-For the best-matching suggestion, you must provide:
-1. The most likely code, its description, and a confidence score.
-2. A detailed description of the condition from the perspective of the specified traditional medicine system.
-3. A suggested prescription that includes lifestyle advice, dietary recommendations, and potential herbal treatments relevant to the diagnosis and system.
-
-Return a list of suggestions, ensuring the top one contains all the required details.`,
+Return a list of suggestions. The primary focus is the accuracy of the ICD-11 code. The description and prescription are secondary.`,
 });
 
 const suggestIcdCodesFlow = ai.defineFlow(
