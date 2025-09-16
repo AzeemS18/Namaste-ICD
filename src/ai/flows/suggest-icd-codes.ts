@@ -28,6 +28,9 @@ const suggestIcdCodesPrompt = ai.definePrompt({
 
 You will be given a diagnosis and the traditional medicine system it belongs to (e.g., Ayurveda).
 
+Diagnosis: {{{diagnosis}}}
+System: {{{system}}}
+
 **Your coding priorities are absolute:**
 
 1.  **PRIORITY 1: Find an ICD-11 Traditional Medicine Module 2 (TM2) Code.**
@@ -38,6 +41,8 @@ You will be given a diagnosis and the traditional medicine system it belongs to 
 2.  **PRIORITY 2: Find a Biomedical ICD-11 MMS Code.**
     *   **Only if no suitable TM2 code exists**, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that represents the clinical correlation.
     *   If you provide a biomedical code, you MUST set the 'standard' output field to "ICD-11 MMS".
+
+Return a list of suggestions. 
 
 **Output Formatting Instructions:**
 
@@ -64,10 +69,8 @@ You will be given a diagnosis and the traditional medicine system it belongs to 
     **5. Practitioner Note:**
     *   "Consult a qualified practitioner for dosage and personalized treatment."
 
-Diagnosis: {{{diagnosis}}}
-System: {{{system}}}
-
-Return a list of suggestions. The accuracy of the code and its standard is the most important part of your task.`,
+The accuracy of the code and its standard is the most important part of your task.
+`,
 });
 
 const suggestIcdCodesFlow = ai.defineFlow(
@@ -81,3 +84,4 @@ const suggestIcdCodesFlow = ai.defineFlow(
     return output!;
   }
 );
+
