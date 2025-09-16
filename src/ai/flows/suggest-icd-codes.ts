@@ -37,6 +37,9 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   name: 'suggestIcdCodesPrompt',
   input: {schema: SuggestIcdCodesInputSchema},
   output: {schema: SuggestIcdCodesOutputSchema},
+  config: {
+    temperature: 0.1,
+  },
   prompt: `You are a FHIR-compliant terminology micro-service designed for India's Ayush sector.
 Your primary function is to map traditional medicine diagnoses to the appropriate global standard codes.
 
