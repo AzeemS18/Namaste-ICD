@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from '@/components/app/header';
 import { MappingForm, type MappingFormValues } from '@/components/app/mapping-form';
 import { ResultsDisplay } from '@/components/app/results-display';
@@ -10,6 +10,7 @@ import { suggestIcdCodes } from '@/ai/flows/suggest-icd-codes';
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getHistory, updateHistory } from '@/ai/tools/history-tool';
 
 function ResultsSkeleton() {
   return (
@@ -47,6 +48,28 @@ export default function Home() {
   const [history, setHistory] = useState<MappingHistoryEntry[]>([]);
   const { toast } = useToast();
 
+  useEffect(() => {
+    async function loadHistory() {
+      try {
+        const historyData = await getHistory({});
+        // The history from CSV is string-based, convert timestamp back to Date object
+        const parsedHistory = historyData.map(entry => ({
+          ...entry,
+          timestamp: new Date(entry.timestamp)
+        })).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+        setHistory(parsedHistory);
+      } catch (error) {
+        console.error("Failed to load history:", error);
+        toast({
+          variant: "destructive",
+          title: "Could not load history",
+          description: "There was a problem loading past mappings.",
+        });
+      }
+    }
+    loadHistory();
+  }, [toast]);
+
   const handleFormSubmit = async (data: MappingFormValues) => {
     setIsLoading(true);
     setResult(null);
@@ -68,7 +91,11 @@ export default function Home() {
           mappedCode: aiResponse.suggestedCodes[0].code,
           timestamp: new Date(),
         };
+        
+        // Save to CSV and update local state
+        await updateHistory(newHistoryEntry);
         setHistory(prev => [newHistoryEntry, ...prev].slice(0, 10)); // Keep history to 10 items
+
       } else {
         toast({
           title: "No suggestions found",

@@ -1,13 +1,16 @@
 import type { SuggestIcdCodesOutput } from "@/ai/flows/suggest-icd-codes";
+import { z } from 'zod';
 
-export type MappingHistoryEntry = {
-  id: string;
-  patientId: string;
-  diagnosis: string;
-  system: SystemOption;
-  mappedCode: string;
-  timestamp: Date;
-};
+export const MappingHistoryEntrySchema = z.object({
+  id: z.string(),
+  patientId: z.string(),
+  diagnosis: z.string(),
+  system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy"]),
+  mappedCode: z.string(),
+  timestamp: z.date(),
+});
+
+export type MappingHistoryEntry = z.infer<typeof MappingHistoryEntrySchema>;
 
 export type SystemOption = "Ayurveda" | "Unani" | "Siddha" | "Homeopathy";
 
