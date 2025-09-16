@@ -8,6 +8,8 @@ export const MappingHistoryEntrySchema = z.object({
   system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy"]),
   mappedCode: z.string(),
   timestamp: z.date(),
+  detailedDescription: z.string().optional(),
+  prescription: z.string().optional(),
 });
 
 export type MappingHistoryEntry = z.infer<typeof MappingHistoryEntrySchema>;

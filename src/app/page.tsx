@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getHistory, updateHistory, deleteHistoryEntry } from '@/ai/tools/history-tool';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
+import { HistoryDetailDialog } from '@/components/app/history-detail-dialog';
 
 function ResultsSkeleton() {
   return (
@@ -51,6 +51,7 @@ export default function Home() {
   const [history, setHistory] = useState<MappingHistoryEntry[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredHistory, setFilteredHistory] = useState<MappingHistoryEntry[]>([]);
+  const [selectedHistoryEntry, setSelectedHistoryEntry] = useState<MappingHistoryEntry | null>(null);
   const { toast } = useToast();
 
   const loadHistory = async () => {
@@ -77,8 +78,8 @@ export default function Home() {
 
   useEffect(() => {
     const results = history.filter(entry =>
-      entry.patientId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      entry.diagnosis.toLowerCase().includes(searchTerm.toLowerCase())
+      (entry.patientId && entry.patientId.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (entry.diagnosis && entry.diagnosis.toLowerCase().includes(searchTerm.toLowerCase()))
     );
     setFilteredHistory(results);
   }, [searchTerm, history]);
@@ -127,6 +128,8 @@ export default function Home() {
       system: originalQuery.system,
       mappedCode: topSuggestion.code,
       timestamp: now,
+      detailedDescription: topSuggestion.detailedDescription,
+      prescription: topSuggestion.prescription,
     };
 
     try {
@@ -168,6 +171,11 @@ export default function Home() {
     }
   };
 
+  const handleHistoryDoubleClick = (entry: MappingHistoryEntry) => {
+    setSelectedHistoryEntry(entry);
+  };
+
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
@@ -191,13 +199,28 @@ export default function Home() {
                     />
                      <Button variant="outline" onClick={() => setSearchTerm('')}>Clear</Button>
                   </div>
-                  <HistoryTable history={filteredHistory} onDelete={handleDeleteEntry} />
+                  <HistoryTable
+                    history={filteredHistory}
+                    onDelete={handleDeleteEntry}
+                    onRowDoubleClick={handleHistoryDoubleClick}
+                  />
                 </>
               )}
             </div>
           </div>
         </div>
       </main>
+      {selectedHistoryEntry && (
+        <HistoryDetailDialog
+          entry={selectedHistoryEntry}
+          isOpen={!!selectedHistoryEntry}
+          onOpenChange={(isOpen) => {
+            if (!isOpen) {
+              setSelectedHistoryEntry(null);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }

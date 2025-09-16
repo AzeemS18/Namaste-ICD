@@ -16,15 +16,16 @@ import { formatDistanceToNow } from 'date-fns';
 interface HistoryTableProps {
   history: MappingHistoryEntry[];
   onDelete: (id: string) => void;
+  onRowDoubleClick: (entry: MappingHistoryEntry) => void;
 }
 
-export function HistoryTable({ history, onDelete }: HistoryTableProps) {
+export function HistoryTable({ history, onDelete, onRowDoubleClick }: HistoryTableProps) {
   return (
     <Card className="shadow-lg">
       <CardHeader>
         <CardTitle>Recent Mappings</CardTitle>
         <CardDescription>
-          A log of the most recent mappings performed.
+          A log of the most recent mappings performed. Double-click a row to see details.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -43,7 +44,7 @@ export function HistoryTable({ history, onDelete }: HistoryTableProps) {
               </TableHeader>
               <TableBody>
                 {history.map((entry) => (
-                  <TableRow key={entry.id}>
+                  <TableRow key={entry.id} onDoubleClick={() => onRowDoubleClick(entry)} className="cursor-pointer">
                     <TableCell className="font-medium">{entry.patientId}</TableCell>
                     <TableCell>{entry.diagnosis}</TableCell>
                     <TableCell>
@@ -54,7 +55,7 @@ export function HistoryTable({ history, onDelete }: HistoryTableProps) {
                       {formatDistanceToNow(entry.timestamp, { addSuffix: true })}
                     </TableCell>
                     <TableCell className="text-right">
-                       <Button variant="ghost" size="icon" onClick={() => onDelete(entry.id)}>
+                       <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); onDelete(entry.id); }}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                         <span className="sr-only">Delete</span>
                       </Button>

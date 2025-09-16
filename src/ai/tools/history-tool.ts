@@ -22,6 +22,8 @@ type HistoryCsvRecord = z.infer<typeof HistoryCsvRecordSchema>;
 
 const UpdateHistoryInputSchema = HistoryCsvRecordSchema.extend({
     timestamp: z.string().datetime(),
+    detailedDescription: z.string(),
+    prescription: z.string(),
 });
 
 // Ensure the data directory exists
@@ -33,7 +35,7 @@ async function ensureDirectoryExists() {
   }
 }
 
-const csvHeader = 'id,patientId,diagnosis,system,mappedCode,timestamp';
+const csvHeader = 'id,patientId,diagnosis,system,mappedCode,timestamp,detailedDescription,prescription';
 
 // Ensure the CSV file exists with headers
 async function ensureFileExists() {
@@ -49,10 +51,12 @@ function toCsvRow(entry: z.infer<typeof UpdateHistoryInputSchema>): string {
     const values = [
         entry.id,
         entry.patientId,
-        `"${entry.diagnosis.replace(/"/g, '""')}"`, // Handle quotes in diagnosis
+        `"${entry.diagnosis.replace(/"/g, '""')}"`,
         entry.system,
         entry.mappedCode,
         entry.timestamp,
+        `"${(entry.detailedDescription || '').replace(/"/g, '""')}"`,
+        `"${(entry.prescription || '').replace(/"/g, '""')}"`,
     ];
     return values.join(',');
 }
@@ -70,20 +74,20 @@ function parseCsv(csv: string): HistoryCsvRecord[] {
             if (line.trim() === '') {
                 return null;
             }
-            const values = line.match(/(?:"[^"]*"|[^,]+)/g) || [];
+            const values = line.match(/(?:"[^"]*(?:""[^"]*)*"|[^,]*)/g) || [];
              if (values.length !== header.length) {
+                console.warn("Skipping malformed CSV line:", line);
                 return null;
             }
             const record: any = {};
             header.forEach((key, i) => {
                 const value = values[i] || '';
-                record[key] = (key === 'diagnosis') ? value.replace(/^"|"$/g, '').replace(/""/g, '"') : value;
+                record[key] = value.replace(/^"|"$/g, '').replace(/""/g, '"');
             });
             return record;
         })
-        .filter(Boolean) // Filter out null records from empty or malformed lines
+        .filter((r): r is object => r !== null && r.id && r.system)
         .map(r => HistoryCsvRecordSchema.parse(r))
-        .filter(Boolean);
 }
 
 async function rewriteHistoryCsv(entries: HistoryCsvRecord[]) {
