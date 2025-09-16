@@ -35,19 +35,21 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   name: 'suggestIcdCodesPrompt',
   input: {schema: SuggestIcdCodesInputSchema},
   output: {schema: SuggestIcdCodesOutputSchema},
-  prompt: `You are an expert in mapping traditional medicine diagnoses to ICD-11/TM2 codes.
+  prompt: `You are a FHIR-compliant terminology micro-service designed for India's Ayush sector.
+Your primary function is to map traditional medicine diagnoses to the appropriate global standard codes.
 
-  Given the following diagnosis and traditional medicine system, suggest the most accurate ICD-11/TM2 codes.
-  Provide a confidence score (0-1) for each suggestion.
+You will be given a diagnosis and the traditional medicine system it belongs to (Ayurveda, Siddha, Unani).
+Your task is to return the most relevant ICD-11 codes, prioritizing the Traditional Medicine Module 2 (TM2).
+Also, consider NAMASTE codes and relevant ICD-11 biomedicine codes to support dual-coding.
 
-  Diagnosis: {{{diagnosis}}}
-  System: {{{system}}}
+When mapping, adhere to the coding rules of the ICD-11 framework.
 
-  Format your response as a JSON array of objects, where each object has the following keys:
-  - code (string): The suggested ICD-11/TM2 code.
-  - description (string): The description of the code.
-  - confidence (number): A confidence score (0-1) for the suggestion.
-  `,
+Diagnosis: {{{diagnosis}}}
+System: {{{system}}}
+
+Based on this, evaluate potential NAMASTE, ICD-11 TM2, and ICD-11 Biomedicine codes.
+Return a list of the best-matching suggestions, each with a code, a clear description, and a confidence score.
+The top suggestion should be the most likely mapping.`,
 });
 
 const suggestIcdCodesFlow = ai.defineFlow(
