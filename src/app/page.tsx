@@ -11,6 +11,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHistory, updateHistory } from '@/ai/tools/history-tool';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Search } from 'lucide-react';
 
 function ResultsSkeleton() {
   return (
@@ -46,18 +49,20 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SuggestionResult | null>(null);
   const [history, setHistory] = useState<MappingHistoryEntry[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredHistory, setFilteredHistory] = useState<MappingHistoryEntry[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
     async function loadHistory() {
       try {
         const historyData = await getHistory({});
-        // The history from CSV is string-based, convert timestamp back to Date object
         const parsedHistory = historyData.map(entry => ({
           ...entry,
           timestamp: new Date(entry.timestamp)
         })).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
         setHistory(parsedHistory);
+        setFilteredHistory(parsedHistory);
       } catch (error) {
         console.error("Failed to load history:", error);
         toast({
@@ -69,6 +74,13 @@ export default function Home() {
     }
     loadHistory();
   }, [toast]);
+
+  useEffect(() => {
+    const results = history.filter(entry =>
+      entry.patientId.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredHistory(results);
+  }, [searchTerm, history]);
 
   const handleFormSubmit = async (data: MappingFormValues) => {
     setIsLoading(true);
@@ -92,9 +104,10 @@ export default function Home() {
           timestamp: new Date(),
         };
         
-        // Save to CSV and update local state
         await updateHistory(newHistoryEntry);
-        setHistory(prev => [newHistoryEntry, ...prev].slice(0, 10)); // Keep history to 10 items
+        const updatedHistory = [newHistoryEntry, ...history].slice(0, 10);
+        setHistory(updatedHistory);
+        setSearchTerm(""); // Reset search on new submission
 
       } else {
         toast({
@@ -113,6 +126,16 @@ export default function Home() {
       setIsLoading(false);
     }
   };
+  
+  const handleSearchClick = () => {
+    // The useEffect for search term change already handles filtering.
+    // This is here in case the user wants to explicitly click a button.
+    const results = history.filter(entry =>
+      entry.patientId.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredHistory(results);
+  };
+
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -126,7 +149,20 @@ export default function Home() {
             <div className="space-y-6">
               {isLoading && <ResultsSkeleton />}
               {result && <ResultsDisplay result={result} />}
-              {!isLoading && !result && <HistoryTable history={history} />}
+              {!isLoading && !result && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder="Search by Patient ID..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="max-w-sm"
+                    />
+                    <Button onClick={handleSearchClick}><Search className="mr-2 h-4 w-4" /> Search</Button>
+                  </div>
+                  <HistoryTable history={filteredHistory} />
+                </>
+              )}
             </div>
           </div>
         </div>
