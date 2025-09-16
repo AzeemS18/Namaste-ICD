@@ -19,6 +19,7 @@ interface HistoryDetailDialogProps {
 }
 
 function DetailRow({ label, value, isBadge }: { label: string; value: string; isBadge?: boolean }) {
+  if (!value) return null;
   return (
     <div className="flex justify-between items-start border-b py-2 text-sm last:border-b-0">
       <p className="font-medium text-muted-foreground">{label}</p>
@@ -46,8 +47,6 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
 
 export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDetailDialogProps) {
   
-  const mmsName = entry.mmsName || entry.detailedDescription.split('\n')[0].replace('*','').trim()
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
@@ -62,10 +61,10 @@ export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDeta
             <DetailRow label="Patient ID" value={entry.patientId} />
             <DetailRow label="Diagnosis" value={entry.diagnosis} />
             <DetailRow label="System" value={entry.system} isBadge />
-            {entry.mmsCode && <DetailRow label="ICD-11 MMS Code" value={entry.mmsCode} />}
-            {mmsName && <DetailRow label="ICD-11 Name" value={mmsName} />}
-            {entry.tm2Code && <DetailRow label="TM2 Code" value={entry.tm2Code} />}
-            {entry.tm2Name && <DetailRow label="TM2 Name" value={entry.tm2Name} />}
+            <DetailRow label="ICD-11 MMS Code" value={entry.mmsCode!} />
+            <DetailRow label="ICD-11 Name" value={entry.mmsName!} />
+            <DetailRow label="TM2 Code" value={entry.tm2Code!} />
+            <DetailRow label="TM2 Name" value={entry.tm2Name!} />
           </div>
 
           <Separator />
