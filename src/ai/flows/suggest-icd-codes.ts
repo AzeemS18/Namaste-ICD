@@ -33,15 +33,19 @@ System: {{{system}}}
 
 **Follow these steps precisely:**
 
+**Part 1: Determine the TM2 Code**
 1.  **Identify the Key Condition:** Analyze the original diagnosis to identify the core Ayurvedic, Siddha, or Unani condition or term.
-
 2.  **Determine the TM2 Code:** Based on the traditional concepts (dosha, ama, body system, etc.), determine the corresponding **ICD-11 TM2 code and name** from the LA-series. This is your first and most important mapping step.
 
-3.  **Determine the Biomedical Code:** Based on the TM2 mapping, determine the closest corresponding **ICD-11 MMS code and name** for the same condition.
+**Part 2: Determine the Biomedical Code**
+1.  **Take the TM2 code and name as input.**
+2.  **Identify the underlying traditional condition and its biomedical equivalent.**
+3.  **Map it to the most appropriate ICD-11 Biomedicine code (MMS code).**
 
-4.  **Provide Descriptions:** Provide a brief, bulleted description of the condition from the perspective of each system (TM2 and MMS).
+**Part 3: Final Output Generation**
+1.  **Provide Descriptions:** Provide a brief, bulleted description of the condition from the perspective of each system (TM2 and MMS).
+2.  **Suggest Recommendations:** Based on the traditional medicine system, provide structured lifestyle, dietary, herbal/pharmacological, and therapeutic recommendations.
 
-5.  **Suggest Recommendations:** Based on the traditional medicine system, provide structured lifestyle, dietary, herbal/pharmacological, and therapeutic recommendations.
 
 **Examples of Correct Dual Coding (Follow these as your primary guide):**
 *   **Diagnosis:** "Ama Vata" -> **TM2:** "LA10.0 – Vata disorder with Ama", **MMS:** "1A78.0 – Rheumatoid Arthritis"
