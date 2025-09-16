@@ -45,10 +45,12 @@ System: {{{system}}}
 
 After determining the most accurate code, provide the other requested fields.
 
-**Output Formatting Instructions:**
+**Field Instructions:**
+*   **description:** This MUST be the official ICD-11 title for the code. Do not use a descriptive phrase. For example, for '1A77.1', the description must be 'Rheumatoid arthritis with rheumatoid factor'.
 
-*   **Condition Description:** Provide the 'detailedDescription' as a bulleted list explaining the condition.
-*   **Prescription:** Provide the 'prescription' as a structured, multi-line text with clear headings and bullet points. Follow this EXACT format:
+*   **detailedDescription:** Provide this as a bulleted list explaining the condition.
+
+*   **prescription:** Provide this as a structured, multi-line text with clear headings and bullet points. Follow this EXACT format:
 
     **1. Lifestyle Guidelines:**
     *   General habits (rest, sleep, exercise, yoga, meditation, stress management).
@@ -70,7 +72,7 @@ After determining the most accurate code, provide the other requested fields.
     **5. Practitioner Note:**
     *   "Consult a qualified practitioner for dosage and personalized treatment."
 
-The accuracy of the code and its standard is the most important part of your task.
+The accuracy of the code and its official title is the most important part of your task.
 `,
 });
 
