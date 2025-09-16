@@ -95,16 +95,17 @@ export default function Home() {
       setResult(suggestionResult);
 
       if (aiResponse.suggestedCodes && aiResponse.suggestedCodes.length > 0) {
+        const now = new Date();
         const newHistoryEntry: MappingHistoryEntry = {
-          id: `${Date.now()}`,
+          id: `${now.getTime()}`,
           patientId: data.patientId,
           diagnosis: data.diagnosis,
           system: data.system,
           mappedCode: aiResponse.suggestedCodes[0].code,
-          timestamp: new Date(),
+          timestamp: now,
         };
         
-        await updateHistory(newHistoryEntry);
+        await updateHistory({ ...newHistoryEntry, timestamp: newHistoryEntry.timestamp.toISOString() });
         const updatedHistory = [newHistoryEntry, ...history].slice(0, 10);
         setHistory(updatedHistory);
         setSearchTerm(""); // Reset search on new submission
@@ -116,7 +117,7 @@ export default function Home() {
         });
       }
     } catch (error) {
-      console.error("Error fetching suggestions:", error);
+      console.error("Error submitting form:", error);
       toast({
         variant: "destructive",
         title: "An error occurred",

@@ -17,6 +17,11 @@ const historyDir = path.dirname(historyFilePath);
 const HistoryCsvRecordSchema = MappingHistoryEntrySchema.extend({
   timestamp: z.string(),
 });
+type HistoryCsvRecord = z.infer<typeof HistoryCsvRecordSchema>;
+
+const UpdateHistoryInputSchema = MappingHistoryEntrySchema.omit({ timestamp: true }).extend({
+    timestamp: z.string().datetime(),
+});
 
 // Ensure the data directory exists
 async function ensureDirectoryExists() {
@@ -38,14 +43,14 @@ async function ensureFileExists() {
   }
 }
 
-function toCsvRow(entry: z.infer<typeof MappingHistoryEntrySchema>): string {
+function toCsvRow(entry: z.infer<typeof UpdateHistoryInputSchema>): string {
     const values = [
         entry.id,
         entry.patientId,
         `"${entry.diagnosis.replace(/"/g, '""')}"`, // Handle quotes in diagnosis
         entry.system,
         entry.mappedCode,
-        entry.timestamp.toISOString(),
+        entry.timestamp,
     ];
     return values.join(',');
 }
@@ -54,7 +59,7 @@ export const updateHistory = ai.defineTool(
   {
     name: 'updateHistory',
     description: 'Appends a mapping entry to the history CSV file.',
-    inputSchema: MappingHistoryEntrySchema,
+    inputSchema: UpdateHistoryInputSchema,
     outputSchema: z.object({ success: z.boolean() }),
   },
   async (entry) => {
@@ -65,26 +70,28 @@ export const updateHistory = ai.defineTool(
   }
 );
 
-function parseCsv(csv: string): z.infer<typeof HistoryCsvRecordSchema>[] {
+function parseCsv(csv: string): HistoryCsvRecord[] {
     const lines = csv.trim().split('\n');
     if (lines.length < 2) return []; // No data beyond header
 
     const header = lines[0].split(',').map(h => h.trim());
     const records = lines.slice(1).map(line => {
-        const values = line.split(','); // Simple split, assumes no commas in values other than quoted diagnosis
+        // Simple split, handles quoted diagnosis. It assumes other fields don't have commas.
+        const values = line.match(/(?:"[^"]*"|[^,]+)/g) || [];
+
         const record: any = {};
         header.forEach((key, i) => {
-            record[key] = values[i];
+            const value = values[i] || '';
+            // Remove quotes from diagnosis if present
+            record[key] = (key === 'diagnosis') ? value.replace(/^"|"$/g, '').replace(/""/g, '"') : value;
         });
         return record;
     });
 
-    // A more robust CSV parsing would be needed for complex cases,
-    // but this handles the current structure.
     return records.map(r => HistoryCsvRecordSchema.parse({
         id: r.id,
         patientId: r.patientId,
-        diagnosis: r.diagnosis?.replace(/^"|"$/g, '').replace(/""/g, '"') || "",
+        diagnosis: r.diagnosis || "",
         system: r.system,
         mappedCode: r.mappedCode,
         timestamp: r.timestamp,
