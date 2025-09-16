@@ -36,37 +36,57 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
 
 export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) {
   const { originalQuery, suggestedCodes } = result;
-  const topSuggestion = suggestedCodes[0];
+  
+  const mmsSuggestion = suggestedCodes.find(c => c.standard === 'ICD-11 MMS');
+  const tm2Suggestion = suggestedCodes.find(c => c.standard === 'ICD-11 TM2');
+
+  // We need at least one suggestion to show anything.
+  const primarySuggestion = tm2Suggestion || mmsSuggestion;
 
   return (
     <div className="space-y-6">
-       {topSuggestion ? (
+       {primarySuggestion ? (
          <Card className="shadow-lg">
            <CardHeader>
-             <CardTitle className="font-headline">Top suggestion</CardTitle>
+             <CardTitle className="font-headline">Mapping Suggestion</CardTitle>
              <CardDescription>
-               Top suggestion for patient '{originalQuery.patientId}'.
+               Suggestion for patient '{originalQuery.patientId}'.
              </CardDescription>
            </CardHeader>
            <CardContent className="space-y-4">
             <div className="space-y-2">
               <ResultRow label="Patient ID" value={originalQuery.patientId} />
               <ResultRow label="Original Diagnosis" value={originalQuery.diagnosis} />
-              <ResultRow label="Mapped Code" value={`${topSuggestion.code} (${topSuggestion.standard})`} />
-              <ResultRow label="ICD Name" value={topSuggestion.description} />
+              {mmsSuggestion && (
+                <>
+                  <ResultRow label="ICD-11 MMS Code" value={mmsSuggestion.code} />
+                  <ResultRow label="ICD-11 Name" value={mmsSuggestion.description} />
+                </>
+              )}
+               {tm2Suggestion && (
+                <>
+                  <ResultRow label="TM2 Code" value={tm2Suggestion.code} />
+                  <ResultRow label="TM2 Name" value={tm2Suggestion.description} />
+                </>
+              )}
             </div>
             
             <Separator />
             
-            <Section title="Condition Description" icon={<BookText className="h-5 w-5 text-primary" />}>
-              <div>{topSuggestion.detailedDescription}</div>
-            </Section>
+            {(mmsSuggestion?.detailedDescription || tm2Suggestion?.detailedDescription) && (
+              <>
+                <Section title="Condition Description" icon={<BookText className="h-5 w-5 text-primary" />}>
+                  <div>{mmsSuggestion?.detailedDescription || tm2Suggestion?.detailedDescription}</div>
+                </Section>
+                <Separator />
+              </>
+            )}
 
-            <Separator />
-
-            <Section title="Suggested Prescription" icon={<Pill className="h-5 w-5 text-primary" />}>
-                <div>{topSuggestion.prescription}</div>
-            </Section>
+            {(primarySuggestion.prescription) && (
+              <Section title="Suggested Prescription" icon={<Pill className="h-5 w-5 text-primary" />}>
+                  <div>{primarySuggestion.prescription}</div>
+              </Section>
+            )}
 
            </CardContent>
            <CardFooter>
@@ -81,7 +101,7 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
           <Info className="h-4 w-4" />
           <AlertTitle>No Suggestions Found</AlertTitle>
           <AlertDescription>
-            The AI could not find any relevant ICD-11/TM2 codes for the provided diagnosis. Please try rephrasing the diagnosis or checking the system.
+            The AI could not find any relevant ICD-11 codes for the provided diagnosis. Please try rephrasing the diagnosis or checking the system.
           </AlertDescription>
         </Alert>
       )}

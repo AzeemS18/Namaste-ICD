@@ -24,33 +24,31 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   config: {
     temperature: 0.1,
   },
-  prompt: `You are an expert medical coding assistant. Your only task is to map a traditional medicine diagnosis to the most accurate ICD-11 code.
+  prompt: `You are an expert medical coding assistant. Your only task is to perform dual coding by mapping a traditional medicine diagnosis to **both** its equivalent ICD-11 TM2 pattern and its corresponding ICD-11 MMS biomedical code.
 
 You will be given a diagnosis and the traditional medicine system.
 
 Diagnosis: {{{diagnosis}}}
 System: {{{system}}}
 
-**Your coding priorities are absolute and must be followed without exception:**
+**Your Coding Process (Dual Coding):**
 
-1.  **PRIORITY 1: Find an ICD-11 Traditional Medicine Module 2 (TM2) Code.**
-    *   This is your primary goal. Find the best matching TM2 pattern-based code.
-    *   If you find a TM2 code, you MUST set the 'standard' output field to "ICD-11 TM2".
+1.  **Find the ICD-11 Traditional Medicine Module 2 (TM2) Code.**
+    *   This is your primary goal. Find the best matching TM2 pattern-based code from the LA-series.
+    *   Set the 'standard' output field for this code to "ICD-11 TM2".
 
-2.  **PRIORITY 2: Find a Biomedical ICD-11 MMS Code.**
-    *   **ONLY if no suitable TM2 code exists**, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS).
-    *   If you provide a biomedical code, you MUST set the 'standard' output field to "ICD-11 MMS".
+2.  **Find the corresponding Biomedical ICD-11 MMS Code.**
+    *   Find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that clinically corresponds to the diagnosis.
+    *   Set the 'standard' output field for this code to "ICD-11 MMS".
 
-**DO NOT invent codes. DO NOT provide a biomedical code if a relevant TM2 code exists.**
-
-After determining the most accurate code, provide the other requested fields.
+**You MUST return both a TM2 and an MMS code in the 'suggestedCodes' array whenever possible.** Do not invent codes.
 
 **Field Instructions:**
 *   **description:** This MUST be the official ICD-11 title for the code. Do not use a descriptive phrase. For example, for '1A77.1', the description must be 'Rheumatoid arthritis with rheumatoid factor'.
 
-*   **detailedDescription:** Provide this as a bulleted list explaining the condition.
+*   **detailedDescription:** Provide this as a bulleted list explaining the condition from the perspective of the respective coding system (TM2 or MMS).
 
-*   **prescription:** Provide this as a structured, multi-line text with clear headings and bullet points. Follow this EXACT format:
+*   **prescription:** Provide this as a structured, multi-line text with clear headings and bullet points, relevant to the traditional medicine system. Follow this EXACT format:
 
     **1. Lifestyle Guidelines:**
     *   General habits (rest, sleep, exercise, yoga, meditation, stress management).
@@ -72,7 +70,7 @@ After determining the most accurate code, provide the other requested fields.
     **5. Practitioner Note:**
     *   "Consult a qualified practitioner for dosage and personalized treatment."
 
-The accuracy of the code and its official title is the most important part of your task.
+The accuracy of the codes and their official titles is the most important part of your task.
 `,
 });
 

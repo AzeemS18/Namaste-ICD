@@ -46,7 +46,7 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
 
 export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDetailDialogProps) {
   
-  const description = entry.detailedDescription.split('\n')[0].replace('*','').trim()
+  const mmsName = entry.mmsName || entry.detailedDescription.split('\n')[0].replace('*','').trim()
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -62,8 +62,10 @@ export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDeta
             <DetailRow label="Patient ID" value={entry.patientId} />
             <DetailRow label="Diagnosis" value={entry.diagnosis} />
             <DetailRow label="System" value={entry.system} isBadge />
-            <DetailRow label="Mapped Code" value={`${entry.mappedCode} (${entry.standard})`} />
-            <DetailRow label="ICD Name" value={description} />
+            {entry.mmsCode && <DetailRow label="ICD-11 MMS Code" value={entry.mmsCode} />}
+            {mmsName && <DetailRow label="ICD-11 Name" value={mmsName} />}
+            {entry.tm2Code && <DetailRow label="TM2 Code" value={entry.tm2Code} />}
+            {entry.tm2Name && <DetailRow label="TM2 Name" value={entry.tm2Name} />}
           </div>
 
           <Separator />

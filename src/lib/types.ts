@@ -10,6 +10,11 @@ export const MappingHistoryEntrySchema = z.object({
   timestamp: z.date(),
   detailedDescription: z.string(),
   prescription: z.string(),
+  // Add optional fields for dual coding display
+  tm2Code: z.string().optional(),
+  tm2Name: z.string().optional(),
+  mmsCode: z.string().optional(),
+  mmsName: z.string().optional(),
 });
 
 export type MappingHistoryEntry = z.infer<typeof MappingHistoryEntrySchema>;
@@ -32,7 +37,7 @@ export const SuggestIcdCodesOutputSchema = z.object({
       detailedDescription: z.string().describe('A detailed description of the disease/condition, formatted as a bulleted list.'),
       prescription: z.string().describe('A suggested prescription including lifestyle, diet, and herbal recommendations based on the traditional medicine system, formatted as a multi-line text with numbered sections.'),
     })
-  ).describe('An array of suggested ICD-11/TM2 codes with descriptions and confidence scores.'),
+  ).describe('An array of suggested ICD-11 codes, ideally containing both a TM2 and an MMS code.'),
 });
 export type SuggestIcdCodesOutput = z.infer<typeof SuggestIcdCodesOutputSchema>;
 

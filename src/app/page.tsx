@@ -99,7 +99,7 @@ export default function Home() {
       if (!aiResponse.suggestedCodes || aiResponse.suggestedCodes.length === 0) {
         toast({
           title: "No suggestions found",
-          description: "The AI could not find relevant ICD-11/TM2 codes.",
+          description: "The AI could not find relevant ICD-11 codes.",
         });
       }
     } catch (error) {
@@ -118,7 +118,20 @@ export default function Home() {
     if (!result || !result.suggestedCodes || result.suggestedCodes.length === 0) return;
 
     const { originalQuery, suggestedCodes } = result;
-    const topSuggestion = suggestedCodes[0];
+    // Prioritize saving the TM2 code as it's the primary traditional mapping
+    const tm2Suggestion = suggestedCodes.find(c => c.standard === 'ICD-11 TM2');
+    const mmsSuggestion = suggestedCodes.find(c => c.standard === 'ICD-11 MMS');
+    const suggestionToSave = tm2Suggestion || mmsSuggestion;
+    
+    if (!suggestionToSave) {
+        toast({
+            variant: "destructive",
+            title: "No Code to Save",
+            description: "Could not find a valid code to save to history.",
+        });
+        return;
+    }
+
 
     const now = new Date();
     const newHistoryEntry: MappingHistoryEntry = {
@@ -126,15 +139,23 @@ export default function Home() {
       patientId: originalQuery.patientId,
       diagnosis: originalQuery.diagnosis,
       system: originalQuery.system,
-      mappedCode: topSuggestion.code,
-      standard: topSuggestion.standard,
+      mappedCode: suggestionToSave.code,
+      standard: suggestionToSave.standard,
       timestamp: now,
-      detailedDescription: topSuggestion.detailedDescription,
-      prescription: topSuggestion.prescription,
+      detailedDescription: suggestionToSave.detailedDescription,
+      prescription: suggestionToSave.prescription,
+      // Store both for detailed view if needed, but primary fields are set by TM2 code
+      tm2Code: tm2Suggestion?.code,
+      tm2Name: tm2Suggestion?.description,
+      mmsCode: mmsSuggestion?.code,
+      mmsName: mmsSuggestion?.description,
     };
 
     try {
-      await updateHistory({ ...newHistoryEntry, timestamp: newHistoryEntry.timestamp.toISOString() });
+      await updateHistory({ 
+        ...newHistoryEntry, 
+        timestamp: newHistoryEntry.timestamp.toISOString() 
+      });
       const updatedHistory = [newHistoryEntry, ...history];
       setHistory(updatedHistory);
       setSearchTerm(""); // Reset search on new submission
@@ -162,7 +183,8 @@ export default function Home() {
         title: "Record Deleted",
         description: "The mapping has been removed from your history.",
       });
-    } catch (error) {
+    } catch (error)
+      {
       console.error("Error deleting history entry:", error);
       toast({
         variant: "destructive",
