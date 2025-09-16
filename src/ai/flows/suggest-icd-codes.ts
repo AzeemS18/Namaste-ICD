@@ -33,12 +33,12 @@ System: {{{system}}}
 
 **Your Coding Process (Dual Coding):**
 
-1.  **Find the ICD-11 Traditional Medicine Module 2 (TM2) Code.**
+1.  **FIRST, Find the ICD-11 Traditional Medicine Module 2 (TM2) Code.**
     *   This is your primary goal. Find the best matching TM2 pattern-based code from the LA-series.
     *   Set the 'standard' output field for this code to "ICD-11 TM2".
 
-2.  **Find the corresponding Biomedical ICD-11 MMS Code.**
-    *   Find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that clinically corresponds to the diagnosis.
+2.  **SECOND, Find the corresponding Biomedical ICD-11 MMS Code.**
+    *   Based on the TM2 code you just found, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that clinically corresponds to the diagnosis.
     *   Set the 'standard' output field for this code to "ICD-11 MMS".
 
 **Examples of Correct Dual Coding:**
