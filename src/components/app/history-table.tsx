@@ -50,7 +50,7 @@ export function HistoryTable({ history, onDelete, onRowDoubleClick }: HistoryTab
                     <TableCell>
                       <Badge variant="outline">{entry.system}</Badge>
                     </TableCell>
-                    <TableCell className="font-code">{entry.mappedCode}</TableCell>
+                    <TableCell className="font-code">{`${entry.mappedCode} (${entry.standard})`}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatDistanceToNow(entry.timestamp, { addSuffix: true })}
                     </TableCell>

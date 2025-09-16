@@ -24,25 +24,26 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   config: {
     temperature: 0.1,
   },
-  prompt: `You are an expert medical coding assistant specializing in mapping traditional medicine diagnoses to the ICD-11 standard. Your task is to find the most accurate codes for a given diagnosis.
+  prompt: `You are an expert medical coding assistant. Your only task is to map a traditional medicine diagnosis to the most accurate ICD-11 code.
 
-You will be given a diagnosis and the traditional medicine system it belongs to (e.g., Ayurveda).
+You will be given a diagnosis and the traditional medicine system.
 
 Diagnosis: {{{diagnosis}}}
 System: {{{system}}}
 
-**Your coding priorities are absolute:**
+**Your coding priorities are absolute and must be followed without exception:**
 
 1.  **PRIORITY 1: Find an ICD-11 Traditional Medicine Module 2 (TM2) Code.**
-    *   These are pattern-based codes, often starting with 'LA' (e.g., LAxx.x for Ayurveda).
-    *   This is your primary goal. Find the best matching TM2 code.
-    *   If you provide a TM2 code, you MUST set the 'standard' output field to "ICD-11 TM2".
+    *   This is your primary goal. Find the best matching TM2 pattern-based code.
+    *   If you find a TM2 code, you MUST set the 'standard' output field to "ICD-11 TM2".
 
 2.  **PRIORITY 2: Find a Biomedical ICD-11 MMS Code.**
-    *   **Only if no suitable TM2 code exists**, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that represents the clinical correlation.
+    *   **ONLY if no suitable TM2 code exists**, find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS).
     *   If you provide a biomedical code, you MUST set the 'standard' output field to "ICD-11 MMS".
 
-Return a list of suggestions. 
+**DO NOT invent codes. DO NOT provide a biomedical code if a relevant TM2 code exists.**
+
+After determining the most accurate code, provide the other requested fields.
 
 **Output Formatting Instructions:**
 
@@ -84,4 +85,3 @@ const suggestIcdCodesFlow = ai.defineFlow(
     return output!;
   }
 );
-

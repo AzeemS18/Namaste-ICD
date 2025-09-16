@@ -52,8 +52,7 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
             <div className="space-y-1">
               <ResultRow label="Patient ID" value={originalQuery.patientId} />
               <ResultRow label="Original Diagnosis" value={originalQuery.diagnosis} />
-              <ResultRow label="Mapped Code" value={topSuggestion.code} />
-              <ResultRow label="Standard" value={topSuggestion.standard} />
+              <ResultRow label="Mapped Code" value={`${topSuggestion.code} (${topSuggestion.standard})`} />
             </div>
             
             <Separator />

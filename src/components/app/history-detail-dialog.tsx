@@ -57,8 +57,7 @@ export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDeta
             <DetailRow label="Patient ID" value={entry.patientId} />
             <DetailRow label="Diagnosis" value={entry.diagnosis} />
             <DetailRow label="System" value={entry.system} isBadge />
-            <DetailRow label="Mapped Code" value={entry.mappedCode} />
-            <DetailRow label="Standard" value={entry.standard || 'N/A'} />
+            <DetailRow label="Mapped Code" value={`${entry.mappedCode} (${entry.standard})`} />
           </div>
 
           <Separator />
