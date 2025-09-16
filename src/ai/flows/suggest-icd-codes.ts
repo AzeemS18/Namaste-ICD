@@ -41,6 +41,14 @@ System: {{{system}}}
     *   Find the most relevant code from the main ICD-11 for Mortality and Morbidity Statistics (MMS) that clinically corresponds to the diagnosis.
     *   Set the 'standard' output field for this code to "ICD-11 MMS".
 
+**Examples of Correct Dual Coding:**
+*   **Diagnosis:** "Ama Vata" -> **TM2:** "LA10.x – Vata disorder with Ama", **MMS:** "1A78.0 – Rheumatoid Arthritis"
+*   **Diagnosis:** "Vataja Shoola (Vata colic)" -> **TM2:** "LA11.0 – Vata disorder", **MMS:** "5A51 – Functional abdominal pain"
+*   **Diagnosis:** "Pittaja Udara (Pitta-related liver issue)" -> **TM2:** "LA12.0 – Pitta disorder", **MMS:** "5B81 – Liver inflammation, unspecified"
+*   **Diagnosis:** "Kaphaja Sotha (Kapha swelling)" -> **TM2:** "LA13.0 – Kapha disorder", **MMS:** "MG24 – Edema, unspecified"
+*   **Diagnosis:** "Ama" -> **TM2:** "LA6A.0 – Ama", **MMS:** "R68.84 – Other specified disorders of nutrition"
+*   **Diagnosis:** "Prameha (Diabetes-like)" -> **TM2:** "LA8.0 – Prameha", **MMS:** "5A11 – Type 2 Diabetes Mellitus"
+
 **You MUST return both a TM2 and an MMS code in the 'suggestedCodes' array whenever possible.** Do not invent codes.
 
 **Field Instructions:**
