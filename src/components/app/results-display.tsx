@@ -43,7 +43,7 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
        {topSuggestion ? (
          <Card className="shadow-lg">
            <CardHeader>
-             <CardTitle className="font-headline">Mapping Result</CardTitle>
+             <CardTitle className="font-headline">Top suggestion</CardTitle>
              <CardDescription>
                Top suggestion for patient '{originalQuery.patientId}'.
              </CardDescription>
@@ -52,13 +52,8 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
             <div className="space-y-2">
               <ResultRow label="Patient ID" value={originalQuery.patientId} />
               <ResultRow label="Original Diagnosis" value={originalQuery.diagnosis} />
-              <div className="border-b py-2 text-sm">
-                 <p className="font-medium text-muted-foreground">Mapped Code</p>
-                 <div className="text-right">
-                    <p className="font-semibold">{`${topSuggestion.code} (${topSuggestion.standard})`}</p>
-                    <p className="text-muted-foreground">{topSuggestion.description}</p>
-                 </div>
-              </div>
+              <ResultRow label="Mapped Code" value={`${topSuggestion.code} (${topSuggestion.standard})`} />
+              <ResultRow label="ICD Name" value={topSuggestion.description} />
             </div>
             
             <Separator />
