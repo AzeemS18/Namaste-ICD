@@ -18,11 +18,14 @@ interface HistoryDetailDialogProps {
   onOpenChange: (isOpen: boolean) => void;
 }
 
-function DetailRow({ label, value, isBadge }: { label: string; value: string; isBadge?: boolean }) {
+function DetailRow({ label, value, isBadge, subValue }: { label: string; value: string; isBadge?: boolean, subValue?: string }) {
   return (
-    <div className="flex justify-between items-center border-b py-2 text-sm last:border-b-0">
+    <div className="flex justify-between items-start border-b py-2 text-sm last:border-b-0">
       <p className="font-medium text-muted-foreground">{label}</p>
-      {isBadge ? <Badge variant="outline">{value}</Badge> : <p className="font-semibold text-right">{value || 'N/A'}</p>}
+      <div className="text-right">
+        {isBadge ? <Badge variant="outline">{value}</Badge> : <p className="font-semibold">{value || 'N/A'}</p>}
+        {subValue && <p className="text-muted-foreground text-xs">{subValue}</p>}
+      </div>
     </div>
   );
 }
@@ -43,6 +46,11 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
 
 
 export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDetailDialogProps) {
+  
+  // A bit of a hack since we don't store the description in history yet.
+  // In a real app, we'd add a 'description' field to the history entry.
+  const description = entry.detailedDescription.split('\n')[0].replace('*','').trim()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
@@ -57,7 +65,7 @@ export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDeta
             <DetailRow label="Patient ID" value={entry.patientId} />
             <DetailRow label="Diagnosis" value={entry.diagnosis} />
             <DetailRow label="System" value={entry.system} isBadge />
-            <DetailRow label="Mapped Code" value={`${entry.mappedCode} (${entry.standard})`} />
+            <DetailRow label="Mapped Code" value={`${entry.mappedCode} (${entry.standard})`} subValue={description} />
           </div>
 
           <Separator />

@@ -49,10 +49,16 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
              </CardDescription>
            </CardHeader>
            <CardContent className="space-y-4">
-            <div className="space-y-1">
+            <div className="space-y-2">
               <ResultRow label="Patient ID" value={originalQuery.patientId} />
               <ResultRow label="Original Diagnosis" value={originalQuery.diagnosis} />
-              <ResultRow label="Mapped Code" value={`${topSuggestion.code} (${topSuggestion.standard})`} />
+              <div className="border-b py-2 text-sm">
+                 <p className="font-medium text-muted-foreground">Mapped Code</p>
+                 <div className="text-right">
+                    <p className="font-semibold">{`${topSuggestion.code} (${topSuggestion.standard})`}</p>
+                    <p className="text-muted-foreground">{topSuggestion.description}</p>
+                 </div>
+              </div>
             </div>
             
             <Separator />
