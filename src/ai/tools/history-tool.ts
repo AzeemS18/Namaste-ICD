@@ -75,27 +75,21 @@ function parseCsv(csv: string): HistoryCsvRecord[] {
     if (lines.length < 2) return []; // No data beyond header
 
     const header = lines[0].split(',').map(h => h.trim());
-    const records = lines.slice(1).map(line => {
-        // Simple split, handles quoted diagnosis. It assumes other fields don't have commas.
-        const values = line.match(/(?:"[^"]*"|[^,]+)/g) || [];
-
-        const record: any = {};
-        header.forEach((key, i) => {
-            const value = values[i] || '';
-            // Remove quotes from diagnosis if present
-            record[key] = (key === 'diagnosis') ? value.replace(/^"|"$/g, '').replace(/""/g, '"') : value;
-        });
-        return record;
-    });
-
-    return records.map(r => HistoryCsvRecordSchema.parse({
-        id: r.id,
-        patientId: r.patientId,
-        diagnosis: r.diagnosis || "",
-        system: r.system,
-        mappedCode: r.mappedCode,
-        timestamp: r.timestamp,
-    }));
+    
+    return lines
+        .slice(1)
+        .filter(line => line.trim() !== '') // Filter out empty lines
+        .map(line => {
+            const values = line.match(/(?:"[^"]*"|[^,]+)/g) || [];
+            const record: any = {};
+            header.forEach((key, i) => {
+                const value = values[i] || '';
+                record[key] = (key === 'diagnosis') ? value.replace(/^"|"$/g, '').replace(/""/g, '"') : value;
+            });
+            return record;
+        })
+        .map(r => HistoryCsvRecordSchema.parse(r))
+        .filter(Boolean); // Filter out any failed parses if we made it this far
 }
 
 
@@ -109,6 +103,12 @@ export const getHistory = ai.defineTool(
     async () => {
         await ensureFileExists();
         const fileContent = await fs.readFile(historyFilePath, 'utf8');
-        return parseCsv(fileContent);
+        try {
+            return parseCsv(fileContent);
+        } catch (error) {
+            console.error("Error parsing CSV:", error);
+            // If parsing fails, return an empty array to prevent crashing the app.
+            return [];
+        }
     }
 );
