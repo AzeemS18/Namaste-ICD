@@ -3,23 +3,10 @@
  * @fileOverview AI flow to suggest diagnoses based on a partial query and a medical system.
  *
  * - suggestDiagnoses - A function that returns a list of diagnosis suggestions.
- * - SuggestDiagnosesInput - The input type for the suggestDiagnoses function.
- * - SuggestDiagnosesOutput - The return type for the suggestDiagnoses function.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-
-export const SuggestDiagnosesInputSchema = z.object({
-  query: z.string().describe('The partial diagnosis query.'),
-  system: z.string().describe('The traditional medicine system (Ayurveda, Unani, Siddha, Homeopathy).'),
-});
-export type SuggestDiagnosesInput = z.infer<typeof SuggestDiagnosesInputSchema>;
-
-export const SuggestDiagnosesOutputSchema = z.object({
-  suggestions: z.array(z.string()).describe('A list of up to 5 diagnosis suggestions.'),
-});
-export type SuggestDiagnosesOutput = z.infer<typeof SuggestDiagnosesOutputSchema>;
+import { SuggestDiagnosesInputSchema, SuggestDiagnosesOutputSchema, type SuggestDiagnosesInput, type SuggestDiagnosesOutput } from '@/lib/types';
 
 
 export async function suggestDiagnoses(input: SuggestDiagnosesInput): Promise<SuggestDiagnosesOutput> {
