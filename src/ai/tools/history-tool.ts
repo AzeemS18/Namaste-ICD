@@ -4,6 +4,7 @@
  *
  * - updateHistory - Appends a new record to the history CSV.
  * - getHistory - Reads all records from the history CSV.
+ * - deleteHistoryEntry - Deletes a specific record from the history CSV.
  */
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
@@ -19,7 +20,7 @@ const HistoryCsvRecordSchema = MappingHistoryEntrySchema.extend({
 });
 type HistoryCsvRecord = z.infer<typeof HistoryCsvRecordSchema>;
 
-const UpdateHistoryInputSchema = MappingHistoryEntrySchema.omit({ timestamp: true }).extend({
+const UpdateHistoryInputSchema = HistoryCsvRecordSchema.extend({
     timestamp: z.string().datetime(),
 });
 
@@ -32,14 +33,15 @@ async function ensureDirectoryExists() {
   }
 }
 
+const csvHeader = 'id,patientId,diagnosis,system,mappedCode,timestamp';
+
 // Ensure the CSV file exists with headers
 async function ensureFileExists() {
   await ensureDirectoryExists();
   try {
     await fs.access(historyFilePath);
   } catch {
-    const header = 'id,patientId,diagnosis,system,mappedCode,timestamp\n';
-    await fs.writeFile(historyFilePath, header, 'utf8');
+    await fs.writeFile(historyFilePath, `${csvHeader}\n`, 'utf8');
   }
 }
 
@@ -55,6 +57,43 @@ function toCsvRow(entry: z.infer<typeof UpdateHistoryInputSchema>): string {
     return values.join(',');
 }
 
+function parseCsv(csv: string): HistoryCsvRecord[] {
+    const lines = csv.trim().split('\n');
+    if (lines.length < 2) return []; // No data beyond header
+
+    const header = lines[0].split(',').map(h => h.trim());
+    
+    return lines
+        .slice(1)
+        .map(line => {
+             // Skip empty lines
+            if (line.trim() === '') {
+                return null;
+            }
+            const values = line.match(/(?:"[^"]*"|[^,]+)/g) || [];
+             if (values.length !== header.length) {
+                return null;
+            }
+            const record: any = {};
+            header.forEach((key, i) => {
+                const value = values[i] || '';
+                record[key] = (key === 'diagnosis') ? value.replace(/^"|"$/g, '').replace(/""/g, '"') : value;
+            });
+            return record;
+        })
+        .filter(Boolean) // Filter out null records from empty or malformed lines
+        .map(r => HistoryCsvRecordSchema.parse(r))
+        .filter(Boolean);
+}
+
+async function rewriteHistoryCsv(entries: HistoryCsvRecord[]) {
+    await ensureFileExists();
+    const csvRows = entries.map(toCsvRow);
+    const fileContent = `${csvHeader}\n${csvRows.join('\n')}\n`;
+    await fs.writeFile(historyFilePath, fileContent, 'utf8');
+    return { success: true };
+}
+
 export const updateHistory = ai.defineTool(
   {
     name: 'updateHistory',
@@ -65,32 +104,10 @@ export const updateHistory = ai.defineTool(
   async (entry) => {
     await ensureFileExists();
     const csvRow = toCsvRow(entry);
-    await fs.appendFile(historyFilePath, `\n${csvRow}`, 'utf8');
+    await fs.appendFile(historyFilePath, `${csvRow}\n`, 'utf8');
     return { success: true };
   }
 );
-
-function parseCsv(csv: string): HistoryCsvRecord[] {
-    const lines = csv.trim().split('\n');
-    if (lines.length < 2) return []; // No data beyond header
-
-    const header = lines[0].split(',').map(h => h.trim());
-    
-    return lines
-        .slice(1)
-        .filter(line => line.trim() !== '') // Filter out empty lines
-        .map(line => {
-            const values = line.match(/(?:"[^"]*"|[^,]+)/g) || [];
-            const record: any = {};
-            header.forEach((key, i) => {
-                const value = values[i] || '';
-                record[key] = (key === 'diagnosis') ? value.replace(/^"|"$/g, '').replace(/""/g, '"') : value;
-            });
-            return record;
-        })
-        .map(r => HistoryCsvRecordSchema.parse(r))
-        .filter(Boolean); // Filter out any failed parses if we made it this far
-}
 
 
 export const getHistory = ai.defineTool(
@@ -110,5 +127,21 @@ export const getHistory = ai.defineTool(
             // If parsing fails, return an empty array to prevent crashing the app.
             return [];
         }
+    }
+);
+
+export const deleteHistoryEntry = ai.defineTool(
+    {
+        name: 'deleteHistoryEntry',
+        description: 'Deletes an entry from the history CSV file by ID.',
+        inputSchema: z.object({ id: z.string() }),
+        outputSchema: z.object({ success: z.boolean() }),
+    },
+    async ({ id }) => {
+        await ensureFileExists();
+        const fileContent = await fs.readFile(historyFilePath, 'utf8');
+        const history = parseCsv(fileContent);
+        const updatedHistory = history.filter(entry => entry.id !== id);
+        return await rewriteHistoryCsv(updatedHistory);
     }
 );

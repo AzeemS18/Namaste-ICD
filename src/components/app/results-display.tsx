@@ -1,10 +1,12 @@
 import type { SuggestionResult } from "@/lib/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Info } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Info, PlusCircle } from "lucide-react";
 
 interface ResultsDisplayProps {
   result: SuggestionResult;
+  onUpdateRecord: () => void;
 }
 
 function ResultRow({ label, value }: { label: string; value: string }) {
@@ -16,7 +18,7 @@ function ResultRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function ResultsDisplay({ result }: ResultsDisplayProps) {
+export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) {
   const { originalQuery, suggestedCodes } = result;
   const topSuggestion = suggestedCodes[0];
 
@@ -37,6 +39,12 @@ export function ResultsDisplay({ result }: ResultsDisplayProps) {
             <ResultRow label="Description" value={topSuggestion.description} />
             <ResultRow label="Standard" value="ICD-11 TM2" />
            </CardContent>
+           <CardFooter>
+             <Button onClick={onUpdateRecord} className="w-full">
+               <PlusCircle className="mr-2 h-4 w-4" />
+               Update Record
+             </Button>
+           </CardFooter>
          </Card>
        ) : (
         <Alert>

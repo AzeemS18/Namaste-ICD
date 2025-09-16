@@ -10,7 +10,7 @@ import { suggestIcdCodes } from '@/ai/flows/suggest-icd-codes';
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getHistory, updateHistory } from '@/ai/tools/history-tool';
+import { getHistory, updateHistory, deleteHistoryEntry } from '@/ai/tools/history-tool';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Search } from 'lucide-react';
@@ -53,31 +53,32 @@ export default function Home() {
   const [filteredHistory, setFilteredHistory] = useState<MappingHistoryEntry[]>([]);
   const { toast } = useToast();
 
-  useEffect(() => {
-    async function loadHistory() {
-      try {
-        const historyData = await getHistory({});
-        const parsedHistory = historyData.map(entry => ({
-          ...entry,
-          timestamp: new Date(entry.timestamp)
-        })).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-        setHistory(parsedHistory);
-        setFilteredHistory(parsedHistory);
-      } catch (error) {
-        console.error("Failed to load history:", error);
-        toast({
-          variant: "destructive",
-          title: "Could not load history",
-          description: "There was a problem loading past mappings.",
-        });
-      }
+  const loadHistory = async () => {
+    try {
+      const historyData = await getHistory({});
+      const parsedHistory = historyData.map(entry => ({
+        ...entry,
+        timestamp: new Date(entry.timestamp)
+      })).sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+      setHistory(parsedHistory);
+    } catch (error) {
+      console.error("Failed to load history:", error);
+      toast({
+        variant: "destructive",
+        title: "Could not load history",
+        description: "There was a problem loading past mappings.",
+      });
     }
+  };
+
+  useEffect(() => {
     loadHistory();
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     const results = history.filter(entry =>
-      entry.patientId.toLowerCase().includes(searchTerm.toLowerCase())
+      entry.patientId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      entry.diagnosis.toLowerCase().includes(searchTerm.toLowerCase())
     );
     setFilteredHistory(results);
   }, [searchTerm, history]);
@@ -94,23 +95,7 @@ export default function Home() {
       };
       setResult(suggestionResult);
 
-      if (aiResponse.suggestedCodes && aiResponse.suggestedCodes.length > 0) {
-        const now = new Date();
-        const newHistoryEntry: MappingHistoryEntry = {
-          id: `${now.getTime()}`,
-          patientId: data.patientId,
-          diagnosis: data.diagnosis,
-          system: data.system,
-          mappedCode: aiResponse.suggestedCodes[0].code,
-          timestamp: now,
-        };
-        
-        await updateHistory({ ...newHistoryEntry, timestamp: newHistoryEntry.timestamp.toISOString() });
-        const updatedHistory = [newHistoryEntry, ...history].slice(0, 10);
-        setHistory(updatedHistory);
-        setSearchTerm(""); // Reset search on new submission
-
-      } else {
+      if (!aiResponse.suggestedCodes || aiResponse.suggestedCodes.length === 0) {
         toast({
           title: "No suggestions found",
           description: "The AI could not find relevant ICD-11/TM2 codes.",
@@ -128,15 +113,60 @@ export default function Home() {
     }
   };
   
-  const handleSearchClick = () => {
-    // The useEffect for search term change already handles filtering.
-    // This is here in case the user wants to explicitly click a button.
-    const results = history.filter(entry =>
-      entry.patientId.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredHistory(results);
+  const handleUpdateRecord = async () => {
+    if (!result || !result.suggestedCodes || result.suggestedCodes.length === 0) return;
+
+    const { originalQuery, suggestedCodes } = result;
+    const topSuggestion = suggestedCodes[0];
+
+    const now = new Date();
+    const newHistoryEntry: MappingHistoryEntry = {
+      id: `${now.getTime()}`,
+      patientId: originalQuery.patientId,
+      diagnosis: originalQuery.diagnosis,
+      system: originalQuery.system,
+      mappedCode: topSuggestion.code,
+      timestamp: now,
+    };
+
+    try {
+      await updateHistory({ ...newHistoryEntry, timestamp: newHistoryEntry.timestamp.toISOString() });
+      const updatedHistory = [newHistoryEntry, ...history];
+      setHistory(updatedHistory);
+      setSearchTerm(""); // Reset search on new submission
+      setResult(null); // Clear results to show history again
+      toast({
+        title: "Record Updated",
+        description: "The mapping has been saved to your history.",
+      });
+    } catch(error) {
+       console.error("Error updating history:", error);
+        toast({
+          variant: "destructive",
+          title: "Failed to Update Record",
+          description: "There was a problem saving the mapping.",
+        });
+    }
   };
 
+  const handleDeleteEntry = async (id: string) => {
+    try {
+      await deleteHistoryEntry({ id });
+      const updatedHistory = history.filter(entry => entry.id !== id);
+      setHistory(updatedHistory);
+       toast({
+        title: "Record Deleted",
+        description: "The mapping has been removed from your history.",
+      });
+    } catch (error) {
+      console.error("Error deleting history entry:", error);
+      toast({
+        variant: "destructive",
+        title: "Failed to Delete",
+        description: "There was a problem deleting the mapping.",
+      });
+    }
+  };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -149,19 +179,19 @@ export default function Home() {
           <div className="lg:col-span-3">
             <div className="space-y-6">
               {isLoading && <ResultsSkeleton />}
-              {result && <ResultsDisplay result={result} />}
+              {result && <ResultsDisplay result={result} onUpdateRecord={handleUpdateRecord} />}
               {!isLoading && !result && (
                 <>
                   <div className="flex items-center gap-2">
                     <Input
-                      placeholder="Search by Patient ID..."
+                      placeholder="Search by Patient ID or Diagnosis..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="max-w-sm"
                     />
-                    <Button onClick={handleSearchClick}><Search className="mr-2 h-4 w-4" /> Search</Button>
+                     <Button variant="outline" onClick={() => setSearchTerm('')}>Clear</Button>
                   </div>
-                  <HistoryTable history={filteredHistory} />
+                  <HistoryTable history={filteredHistory} onDelete={handleDeleteEntry} />
                 </>
               )}
             </div>

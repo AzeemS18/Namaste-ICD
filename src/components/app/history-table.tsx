@@ -9,19 +9,22 @@ import {
 } from "@/components/ui/table";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
 
 interface HistoryTableProps {
   history: MappingHistoryEntry[];
+  onDelete: (id: string) => void;
 }
 
-export function HistoryTable({ history }: HistoryTableProps) {
+export function HistoryTable({ history, onDelete }: HistoryTableProps) {
   return (
     <Card className="shadow-lg">
       <CardHeader>
         <CardTitle>Recent Mappings</CardTitle>
         <CardDescription>
-          A log of the most recent mappings performed in this session.
+          A log of the most recent mappings performed.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -34,7 +37,8 @@ export function HistoryTable({ history }: HistoryTableProps) {
                   <TableHead>Diagnosis</TableHead>
                   <TableHead>System</TableHead>
                   <TableHead>Mapped Code</TableHead>
-                  <TableHead className="text-right">Time</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -46,8 +50,14 @@ export function HistoryTable({ history }: HistoryTableProps) {
                       <Badge variant="outline">{entry.system}</Badge>
                     </TableCell>
                     <TableCell className="font-code">{entry.mappedCode}</TableCell>
-                    <TableCell className="text-right text-muted-foreground">
+                    <TableCell className="text-muted-foreground">
                       {formatDistanceToNow(entry.timestamp, { addSuffix: true })}
+                    </TableCell>
+                    <TableCell className="text-right">
+                       <Button variant="ghost" size="icon" onClick={() => onDelete(entry.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <span className="sr-only">Delete</span>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
