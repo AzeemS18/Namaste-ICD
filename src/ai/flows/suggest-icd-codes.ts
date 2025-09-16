@@ -43,11 +43,11 @@ System: {{{system}}}
 
 5.  **Suggest Recommendations:** Based on the traditional medicine system, provide structured lifestyle, dietary, herbal/pharmacological, and therapeutic recommendations.
 
-**Examples of Correct Dual Coding:**
-*   **Diagnosis:** "Ama Vata" -> **TM2:** "LA10.x – Vata disorder with Ama", **MMS:** "1A78.0 – Rheumatoid Arthritis"
+**Examples of Correct Dual Coding (Follow these as your primary guide):**
+*   **Diagnosis:** "Ama Vata" -> **TM2:** "LA10.0 – Vata disorder with Ama", **MMS:** "1A78.0 – Rheumatoid Arthritis"
 *   **Diagnosis:** "Vataja Shoola (Vata colic)" -> **TM2:** "LA11.0 – Vata disorder", **MMS:** "5A51 – Functional abdominal pain"
 *   **Diagnosis:** "Pittaja Udara (Pitta-related liver issue)" -> **TM2:** "LA12.0 – Pitta disorder", **MMS:** "5B81 – Liver inflammation, unspecified"
-*   **Diagnosis:** "Kaphaja Sotha (Kapha swelling)" -> **TM2:** "LA13.0 – Kapha disorder", **MMS:** "MG24 – Edema, unspecified"
+*   **Diagnosis-:** "Kaphaja Sotha (Kapha swelling)" -> **TM2:** "LA13.0 – Kapha disorder", **MMS:** "MG24 – Edema, unspecified"
 *   **Diagnosis:** "Ama" -> **TM2:** "LA6A.0 – Ama", **MMS:** "R68.84 – Other specified disorders of nutrition"
 *   **Diagnosis:** "Prameha (Diabetes-like)" -> **TM2:** "LA8.0 – Prameha", **MMS:** "5A11 – Type 2 Diabetes Mellitus"
 
@@ -67,7 +67,7 @@ System: {{{system}}}
     **5. Practitioner Note:**
     *   "Consult a qualified practitioner for dosage and personalized treatment."
 
-The accuracy of the codes and their official titles is the most important part of your task. Do not invent codes.
+The accuracy of the codes and their official titles is the most important part of your task. Do not invent codes. Adhere to the examples provided.
 `,
 });
 
