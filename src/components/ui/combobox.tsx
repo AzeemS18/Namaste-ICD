@@ -30,20 +30,28 @@ interface ComboboxProps {
 
 export function Combobox({ options, value, onChange, placeholder, isLoading }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
-  const [inputValue, setInputValue] = React.useState(value);
+  
+  // By using the 'value' prop from the form directly in CommandInput
+  // and calling 'onChange' on every change, we ensure the form state is always in sync.
+  const handleValueChange = (search: string) => {
+    onChange(search);
+  };
 
-  React.useEffect(() => {
-    setInputValue(value);
-  }, [value])
+  const handleSelect = (currentValue: string) => {
+    // When an item is selected from the list, we find its label to display.
+    const selectedOption = options.find(option => option.value.toLowerCase() === currentValue.toLowerCase());
+    const finalValue = selectedOption ? selectedOption.label : currentValue;
+    onChange(finalValue);
+    setOpen(false);
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <div className="relative">
         <Command>
             <CommandInput 
-                value={inputValue}
-                onValueChange={setInputValue}
-                onBlur={() => onChange(inputValue)}
+                value={value}
+                onValueChange={handleValueChange}
                 placeholder={placeholder || "Select an option..."}
             />
         </Command>
@@ -71,7 +79,7 @@ export function Combobox({ options, value, onChange, placeholder, isLoading }: C
                 <Loader2 className="h-4 w-4 animate-spin" />
               </div>
             )}
-            {!isLoading && options.length === 0 && (
+            {!isLoading && value.length > 2 && options.length === 0 && (
                 <CommandEmpty>No results found.</CommandEmpty>
             )}
             <ScrollArea className="max-h-60">
@@ -80,11 +88,7 @@ export function Combobox({ options, value, onChange, placeholder, isLoading }: C
                     <CommandItem
                     key={option.value}
                     value={option.value}
-                    onSelect={(currentValue) => {
-                        onChange(currentValue === value ? "" : currentValue);
-                        setInputValue(currentValue === value ? "" : option.label);
-                        setOpen(false);
-                    }}
+                    onSelect={handleSelect}
                     >
                     <Check
                         className={cn(

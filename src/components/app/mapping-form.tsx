@@ -73,7 +73,11 @@ export function MappingForm({ onSubmit, isLoading }: MappingFormProps) {
     setIsSuggestionsLoading(true);
     try {
       const result = await suggestDiagnoses({ query, system: sys });
-      setSuggestions(result.suggestions);
+      // The AI might return the query itself as a suggestion, filter it out.
+      const filteredSuggestions = result.suggestions.filter(
+        (s) => s.toLowerCase() !== query.toLowerCase()
+      );
+      setSuggestions(filteredSuggestions);
     } catch (error) {
       console.error("Failed to fetch suggestions:", error);
       setSuggestions([]);
