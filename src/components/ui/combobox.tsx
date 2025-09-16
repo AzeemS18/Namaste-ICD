@@ -19,6 +19,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea } from "./scroll-area";
+import { Input } from "./input";
+
 
 interface ComboboxProps {
     options: { value: string; label: string }[];
@@ -30,49 +32,53 @@ interface ComboboxProps {
 
 export function Combobox({ options, value, onChange, placeholder, isLoading }: ComboboxProps) {
   const [open, setOpen] = React.useState(false);
-  
-  // By using the 'value' prop from the form directly in CommandInput
-  // and calling 'onChange' on every change, we ensure the form state is always in sync.
-  const handleValueChange = (search: string) => {
-    onChange(search);
-  };
+  const [inputValue, setInputValue] = React.useState(value);
 
+  React.useEffect(() => {
+    setInputValue(value);
+  }, [value]);
+  
   const handleSelect = (currentValue: string) => {
-    // When an item is selected from the list, we find its label to display.
     const selectedOption = options.find(option => option.value.toLowerCase() === currentValue.toLowerCase());
     const finalValue = selectedOption ? selectedOption.label : currentValue;
     onChange(finalValue);
+    setInputValue(finalValue);
     setOpen(false);
   };
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = event.target.value;
+    setInputValue(newValue);
+    onChange(newValue);
+  };
+
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <div className="relative">
-        <Command>
-            <CommandInput 
-                value={value}
-                onValueChange={handleValueChange}
-                placeholder={placeholder || "Select an option..."}
-            />
-        </Command>
-
+         <Input
+            value={inputValue}
+            onChange={handleInputChange}
+            placeholder={placeholder || "Select an option..."}
+            className="w-full"
+            onClick={() => setOpen(true)}
+        />
         <PopoverTrigger asChild>
             <Button
                 variant="outline"
                 role="combobox"
                 aria-expanded={open}
-                className="w-full justify-between opacity-0 absolute inset-0"
+                className="w-[40px] absolute right-0 top-0 h-full rounded-l-none"
             >
-                {value
-                ? options.find((option) => option.value === value)?.label
-                : placeholder || "Select an option..."}
-                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
             </Button>
         </PopoverTrigger>
 
       </div>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
         <Command>
+          {/* The CommandInput is now for filtering inside the popover only */}
+          <CommandInput placeholder="Search..." />
           <CommandList>
             {isLoading && (
               <div className="p-2 flex items-center justify-center">
