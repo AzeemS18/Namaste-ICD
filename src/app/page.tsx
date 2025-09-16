@@ -14,6 +14,7 @@ import { getHistory, updateHistory, deleteHistoryEntry } from '@/ai/tools/histor
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { HistoryDetailDialog } from '@/components/app/history-detail-dialog';
+import { Search } from 'lucide-react';
 
 function ResultsSkeleton() {
   return (
@@ -202,32 +203,34 @@ export default function Home() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
-      <main className="flex-1 container mx-auto p-4 md:p-6">
-        <div className="grid gap-8 lg:grid-cols-5">
-          <div className="lg:col-span-2">
-            <MappingForm onSubmit={handleFormSubmit} isLoading={isLoading} />
-          </div>
+      <main className="flex-1 container mx-auto p-4 md:p-8">
+        <div className="grid gap-12 lg:grid-cols-5">
+          <aside className="lg:col-span-2">
+            <div className="sticky top-24">
+              <MappingForm onSubmit={handleFormSubmit} isLoading={isLoading} />
+            </div>
+          </aside>
           <div className="lg:col-span-3">
-            <div className="space-y-6">
+            <div className="space-y-8">
               {isLoading && <ResultsSkeleton />}
               {result && <ResultsDisplay result={result} onUpdateRecord={handleUpdateRecord} />}
               {!isLoading && !result && (
-                <>
-                  <div className="flex items-center gap-2">
+                <div className="space-y-6">
+                  <div className="relative">
+                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="Search by Patient ID or Diagnosis..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="max-w-sm"
+                      className="w-full max-w-lg pl-10"
                     />
-                     <Button variant="outline" onClick={() => setSearchTerm('')}>Clear</Button>
                   </div>
                   <HistoryTable
                     history={filteredHistory}
                     onDelete={handleDeleteEntry}
                     onRowDoubleClick={handleHistoryDoubleClick}
                   />
-                </>
+                </div>
               )}
             </div>
           </div>
