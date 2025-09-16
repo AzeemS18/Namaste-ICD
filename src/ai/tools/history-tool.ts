@@ -15,7 +15,7 @@ import * as path from 'node:path';
 const historyFilePath = path.join(process.cwd(), 'src', 'data', 'history.csv');
 const historyDir = path.dirname(historyFilePath);
 
-const HistoryCsvRecordSchema = MappingHistoryEntrySchema.extend({
+const HistoryCsvRecordSchema = MappingHistoryEntrySchema.omit({ timestamp: true }).extend({
   timestamp: z.string(),
 });
 type HistoryCsvRecord = z.infer<typeof HistoryCsvRecordSchema>;
@@ -35,7 +35,7 @@ async function ensureDirectoryExists() {
   }
 }
 
-const csvHeader = 'id,patientId,diagnosis,system,mappedCode,timestamp,detailedDescription,prescription';
+const csvHeader = 'id,patientId,diagnosis,system,mappedCode,standard,timestamp,detailedDescription,prescription';
 
 // Ensure the CSV file exists with headers
 async function ensureFileExists() {
@@ -54,6 +54,7 @@ function toCsvRow(entry: z.infer<typeof UpdateHistoryInputSchema>): string {
         `"${entry.diagnosis.replace(/"/g, '""')}"`,
         entry.system,
         entry.mappedCode,
+        entry.standard,
         entry.timestamp,
         `"${(entry.detailedDescription || '').replace(/"/g, '""')}"`,
         `"${(entry.prescription || '').replace(/"/g, '""')}"`,

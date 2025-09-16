@@ -22,7 +22,7 @@ function DetailRow({ label, value, isBadge }: { label: string; value: string; is
   return (
     <div className="flex justify-between items-center border-b py-2 text-sm last:border-b-0">
       <p className="font-medium text-muted-foreground">{label}</p>
-      {isBadge ? <Badge variant="outline">{value}</Badge> : <p className="font-semibold text-right">{value}</p>}
+      {isBadge ? <Badge variant="outline">{value}</Badge> : <p className="font-semibold text-right">{value || 'N/A'}</p>}
     </div>
   );
 }
@@ -58,7 +58,7 @@ export function HistoryDetailDialog({ entry, isOpen, onOpenChange }: HistoryDeta
             <DetailRow label="Diagnosis" value={entry.diagnosis} />
             <DetailRow label="System" value={entry.system} isBadge />
             <DetailRow label="Mapped Code" value={entry.mappedCode} />
-            <DetailRow label="Standard" value="ICD-11 TM2" />
+            <DetailRow label="Standard" value={entry.standard || 'N/A'} />
           </div>
 
           <Separator />

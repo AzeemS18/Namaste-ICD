@@ -127,6 +127,7 @@ export default function Home() {
       diagnosis: originalQuery.diagnosis,
       system: originalQuery.system,
       mappedCode: topSuggestion.code,
+      standard: topSuggestion.standard,
       timestamp: now,
       detailedDescription: topSuggestion.detailedDescription,
       prescription: topSuggestion.prescription,

@@ -7,6 +7,7 @@ export const MappingHistoryEntrySchema = z.object({
   diagnosis: z.string(),
   system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy"]),
   mappedCode: z.string(),
+  standard: z.string().optional(),
   timestamp: z.date(),
   detailedDescription: z.string().optional(),
   prescription: z.string().optional(),
