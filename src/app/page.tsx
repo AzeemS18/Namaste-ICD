@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -50,11 +51,13 @@ export default function LoginPage() {
               Demo Credentials
             </AlertDialogTitle>
             <AlertDialogDescription>
-              To access the application for this demo, please use the following credentials:
-              <ul className="mt-4 list-disc pl-5 space-y-1 bg-secondary p-3 rounded-md">
-                <li><strong>Username:</strong> admin</li>
-                <li><strong>Password:</strong> password</li>
-              </ul>
+              <div>
+                To access the application for this demo, please use the following credentials:
+                <ul className="mt-4 list-disc pl-5 space-y-1 bg-secondary p-3 rounded-md">
+                  <li><strong>Username:</strong> admin</li>
+                  <li><strong>Password:</strong> password</li>
+                </ul>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
