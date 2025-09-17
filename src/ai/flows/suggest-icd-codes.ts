@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview AI tool to evaluate and suggest the most accurate ICD-11/TM2 codes for a given diagnosis.
@@ -22,7 +23,7 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   input: {schema: SuggestIcdCodesInputSchema},
   output: {schema: SuggestIcdCodesOutputSchema},
   config: {
-    temperature: 0.1,
+    temperature: 0,
   },
   prompt: `You are an AI medical mapping assistant trained to work with Ayurvedic, Siddha, Unani, and ICD diagnoses. Your task is to map a patient's original diagnosis to **both** the WHO ICD-11 Traditional Medicine Module 2 (TM2) code and the closest modern medicine ICD-11 Biomedicine (MMS) code.
 
@@ -36,7 +37,7 @@ System: {{{system}}}
 **Part 1: Determine the TM2 Code**
 1.  **Analyze the Diagnosis:**
     *   If the system is traditional (Ayurveda, Unani, Siddha), identify the core traditional condition or term.
-    *   If the system is 'ICD', identify the key biomedical condition.
+    *   If the system is 'ICD', identify the key biomedical condition and find its most relevant traditional concept from the TM2 list. This is a reverse-mapping step.
 2.  **Determine the TM2 Code:** Based on the analysis, determine the corresponding **ICD-11 TM2 code and name** from the LA-series. Even if the input is a modern diagnosis, find the most relevant traditional concept (e.g., a digestive disorder might map to a Vata or Pitta imbalance). This is a crucial mapping step.
 
 **Part 2: Determine the Biomedical Code**
