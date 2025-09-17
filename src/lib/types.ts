@@ -4,7 +4,7 @@ export const MappingHistoryEntrySchema = z.object({
   id: z.string(),
   patientId: z.string(),
   diagnosis: z.string(),
-  system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy"]),
+  system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy", "ICD"]),
   mappedCode: z.string(),
   standard: z.string(),
   timestamp: z.date(),
@@ -19,11 +19,11 @@ export const MappingHistoryEntrySchema = z.object({
 
 export type MappingHistoryEntry = z.infer<typeof MappingHistoryEntrySchema>;
 
-export type SystemOption = "Ayurveda" | "Unani" | "Siddha" | "Homeopathy";
+export type SystemOption = "Ayurveda" | "Unani" | "Siddha" | "Homeopathy" | "ICD";
 
 export const SuggestIcdCodesInputSchema = z.object({
   diagnosis: z.string().describe('The diagnosis to find ICD-11/TM2 codes for.'),
-  system: z.string().describe('The traditional medicine system (Ayurveda, Unani, Siddha, Homeopathy).'),
+  system: z.string().describe('The traditional medicine system (Ayurveda, Unani, Siddha, Homeopathy, ICD).'),
 });
 export type SuggestIcdCodesInput = z.infer<typeof SuggestIcdCodesInputSchema>;
 
@@ -51,7 +51,7 @@ export type SuggestionResult = z.infer<typeof SuggestIcdCodesOutputSchema> & {
 
 export const SuggestDiagnosesInputSchema = z.object({
   partialDiagnosis: z.string(),
-  system: z.enum(['Ayurveda', 'Unani', 'Siddha', 'Homeopathy']),
+  system: z.enum(['Ayurveda', 'Unani', 'Siddha', 'Homeopathy', 'ICD']),
 });
 export type SuggestDiagnosesInput = z.infer<typeof SuggestDiagnosesInputSchema>;
 

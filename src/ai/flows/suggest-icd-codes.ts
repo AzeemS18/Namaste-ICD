@@ -24,27 +24,28 @@ const suggestIcdCodesPrompt = ai.definePrompt({
   config: {
     temperature: 0.1,
   },
-  prompt: `You are an AI medical mapping assistant trained to work with Ayurvedic, Siddha, and Unani diagnoses. Your task is to map a patient's original diagnosis to **both** the WHO ICD-11 Traditional Medicine Module 2 (TM2) code and the closest modern medicine ICD-11 Biomedicine (MMS) code.
+  prompt: `You are an AI medical mapping assistant trained to work with Ayurvedic, Siddha, Unani, and ICD diagnoses. Your task is to map a patient's original diagnosis to **both** the WHO ICD-11 Traditional Medicine Module 2 (TM2) code and the closest modern medicine ICD-11 Biomedicine (MMS) code.
 
-You will be given a diagnosis and the traditional medicine system.
+You will be given a diagnosis and the traditional medicine system. If the system is 'ICD', the diagnosis is already a modern one.
 
 Diagnosis: {{{diagnosis}}}
 System: {{{system}}}
 
 **Follow these steps precisely:**
 
-**Part 1: Determine the TM2 Code**
+**Part 1: Determine the TM2 Code (if applicable)**
 1.  **Identify the Key Condition:** Analyze the original diagnosis to identify the core Ayurvedic, Siddha, or Unani condition or term.
 2.  **Determine the TM2 Code:** Based on the traditional concepts (dosha, ama, body system, etc.), determine the corresponding **ICD-11 TM2 code and name** from the LA-series. This is your first and most important mapping step.
+3.  If the system is 'ICD', you can skip this part or return a general TM code if a clear link exists.
 
 **Part 2: Determine the Biomedical Code**
-1.  **Take the TM2 code and name as input.**
-2.  **Identify the underlying traditional condition and its biomedical equivalent.**
-3.  **Map it to the most appropriate ICD-11 Biomedicine code (MMS code).**
+1.  **Take the original diagnosis and/or the TM2 code and name as input.**
+2.  **Identify the underlying condition and its biomedical equivalent.**
+3.  **Map it to the most appropriate ICD-11 Biomedicine code (MMS code).** If the input system is 'ICD', this will be the primary code.
 
 **Part 3: Final Output Generation**
 1.  **Provide Descriptions:** Provide a brief, bulleted description of the condition from the perspective of each system (TM2 and MMS).
-2.  **Suggest Recommendations:** Based on the traditional medicine system, provide structured lifestyle, dietary, herbal/pharmacological, and therapeutic recommendations.
+2.  **Suggest Recommendations:** Based on the traditional medicine system (if not 'ICD'), provide structured lifestyle, dietary, herbal/pharmacological, and therapeutic recommendations. If the system is 'ICD', this can be a general wellness note.
 
 
 **Examples of Correct Dual Coding (Follow these as your primary guide):**

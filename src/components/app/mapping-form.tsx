@@ -22,14 +22,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Leaf, Droplets, Scale, Shield } from "lucide-react";
+import { Loader2, Leaf, Droplets, Scale, Shield, BookText } from "lucide-react";
 import type { SystemOption } from "@/lib/types";
 import { Combobox } from './combobox';
 
 
 const formSchema = z.object({
   patientId: z.string().min(1, "Patient ID is required."),
-  system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy"], {
+  system: z.enum(["Ayurveda", "Unani", "Siddha", "Homeopathy", "ICD"], {
     required_error: "You need to select a system.",
   }),
   diagnosis: z.string().min(3, "Diagnosis must be at least 3 characters.").max(500),
@@ -47,6 +47,7 @@ const systemOptions: { value: SystemOption; label: string; icon: React.ReactNode
   { value: "Unani", label: "Unani", icon: <Scale className="mr-2 h-4 w-4" /> },
   { value: "Siddha", label: "Siddha", icon: <Shield className="mr-2 h-4 w-4" /> },
   { value: "Homeopathy", label: "Homeopathy", icon: <Droplets className="mr-2 h-4 w-4" /> },
+  { value: "ICD", label: "ICD", icon: <BookText className="mr-2 h-4 w-4" /> },
 ];
 
 export function MappingForm({ onSubmit, isLoading }: MappingFormProps) {

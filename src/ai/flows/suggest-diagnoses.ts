@@ -28,7 +28,7 @@ const suggestDiagnosesPrompt = ai.definePrompt({
   config: {
     temperature: 0.2,
   },
-  prompt: `You are an autocomplete assistant for traditional Indian medicine (Ayurveda, Unani, Siddha). Your task is to suggest relevant diagnoses based on a partial input.
+  prompt: `You are an autocomplete assistant for traditional Indian medicine (Ayurveda, Unani, Siddha) and modern medicine (ICD). Your task is to suggest relevant diagnoses based on a partial input.
 
 System: {{{system}}}
 Partial Diagnosis: {{{partialDiagnosis}}}
