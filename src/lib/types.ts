@@ -45,7 +45,6 @@ export type SuggestIcdCodesOutput = z.infer<typeof SuggestIcdCodesOutputSchema>;
 export type SuggestionResult = z.infer<typeof SuggestIcdCodesOutputSchema> & {
   originalQuery: {
     patientId: string;
-    language: string;
     diagnosis: string;
     system: SystemOption;
   };
