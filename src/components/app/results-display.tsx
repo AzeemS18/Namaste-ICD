@@ -1,14 +1,12 @@
 import type { SuggestionResult } from "@/lib/types";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Info, PlusCircle, BookText, Pill } from "lucide-react";
+import { Info, BookText, Pill } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 
 interface ResultsDisplayProps {
   result: SuggestionResult;
-  onUpdateRecord: () => void;
 }
 
 function ResultRow({ label, value }: { label: string; value: string }) {
@@ -34,7 +32,7 @@ function Section({ title, icon, children }: { title: string; icon: React.ReactNo
   )
 }
 
-export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) {
+export function ResultsDisplay({ result }: ResultsDisplayProps) {
   const { originalQuery, suggestedCodes } = result;
   
   const mmsSuggestion = suggestedCodes.find(c => c.standard === 'ICD-11 MMS');
@@ -89,12 +87,6 @@ export function ResultsDisplay({ result, onUpdateRecord }: ResultsDisplayProps) 
             )}
 
            </CardContent>
-           <CardFooter>
-             <Button onClick={onUpdateRecord} className="w-full">
-               <PlusCircle className="mr-2 h-4 w-4" />
-               Update Record
-             </Button>
-           </CardFooter>
          </Card>
        ) : (
         <Alert>
