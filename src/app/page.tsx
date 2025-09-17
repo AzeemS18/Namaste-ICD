@@ -1,112 +1,106 @@
 'use client';
 
-import { useState } from 'react';
-import { Header } from '@/components/app/header';
-import { MappingForm, type MappingFormValues } from '@/components/app/mapping-form';
-import { ResultsDisplay } from '@/components/app/results-display';
-import type { SuggestionResult } from '@/lib/types';
-import { suggestIcdCodes } from '@/ai/flows/suggest-icd-codes';
-import { useToast } from "@/hooks/use-toast";
-import { Card, CardFooter, CardHeader } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { MessageSquareText } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Stethoscope, LogIn, ShieldAlert } from 'lucide-react';
 
+export default function LoginPage() {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [showDemoInfo, setShowDemoInfo] = useState(false);
+  const router = useRouter();
 
-function ResultsSkeleton() {
-  return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <Skeleton className="h-8 w-1/2" />
-          <Skeleton className="h-4 w-3/4 mt-2" />
-        </CardHeader>
-      </Card>
-      <div className="space-y-4">
-        {[...Array(2)].map((_, i) => (
-          <Card key={i}>
-            <CardHeader>
-              <Skeleton className="h-6 w-1/4" />
-              <Skeleton className="h-4 w-full mt-2" />
-              <Skeleton className="h-4 w-5/6 mt-1" />
-            </CardHeader>
-            <CardFooter>
-              <div className="w-full space-y-2">
-                <Skeleton className="h-4 w-1/5" />
-                <Skeleton className="h-4 w-full" />
-              </div>
-            </CardFooter>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-}
+  useEffect(() => {
+    // Show the demo info dialog on component mount
+    setShowDemoInfo(true);
+  }, []);
 
-function WelcomeMessage() {
-  return (
-    <div className="text-center text-muted-foreground py-12">
-        <MessageSquareText className="mx-auto h-12 w-12" />
-        <h2 className="text-xl font-semibold mt-4">Welcome to MediLexicon</h2>
-        <p className="mt-2">Your smart code mapping assistant.</p>
-        <p>Enter a diagnosis to find its corresponding ICD-11 code.</p>
-    </div>
-  )
-}
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
 
-export default function Home() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState<SuggestionResult | null>(null);
-  const { toast } = useToast();
-
-  const handleFormSubmit = async (data: MappingFormValues) => {
-    setIsLoading(true);
-    setResult(null);
-    try {
-      const aiResponse = await suggestIcdCodes({ diagnosis: data.diagnosis, system: data.system });
-
-      const suggestionResult: SuggestionResult = {
-        ...aiResponse,
-        originalQuery: data,
-      };
-      setResult(suggestionResult);
-
-      if (!aiResponse.suggestedCodes || aiResponse.suggestedCodes.length === 0) {
-        toast({
-          title: "No suggestions found",
-          description: "The AI could not find relevant ICD-11 codes.",
-        });
-      }
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      toast({
-        variant: "destructive",
-        title: "An error occurred",
-        description: "Failed to fetch suggestions. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
+    if (username === 'admin' && password === 'password') {
+      router.push('/dashboard');
+    } else {
+      setError('Invalid username or password. Please try again.');
     }
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background">
-      <Header />
-      <main className="flex-1 container mx-auto p-4 md:p-8">
-        <div className="grid gap-12 lg:grid-cols-5">
-          <aside className="lg:col-span-2">
-            <div className="sticky top-24">
-              <MappingForm onSubmit={handleFormSubmit} isLoading={isLoading} />
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <AlertDialog open={showDemoInfo} onOpenChange={setShowDemoInfo}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <ShieldAlert className="text-primary" />
+              Demo Credentials
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              To access the application for this demo, please use the following credentials:
+              <ul className="mt-4 list-disc pl-5 space-y-1 bg-secondary p-3 rounded-md">
+                <li><strong>Username:</strong> admin</li>
+                <li><strong>Password:</strong> password</li>
+              </ul>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setShowDemoInfo(false)}>Understood</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Card className="w-full max-w-sm shadow-2xl">
+        <CardHeader className="text-center">
+          <Stethoscope className="mx-auto h-12 w-12 text-primary" />
+          <CardTitle className="mt-4 text-3xl font-bold">MediLexicon</CardTitle>
+          <CardDescription>Please sign in to continue</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                type="text"
+                placeholder="admin"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
             </div>
-          </aside>
-          <div className="lg:col-span-3">
-            <div className="space-y-8">
-              {isLoading && <ResultsSkeleton />}
-              {result && <ResultsDisplay result={result} />}
-              {!isLoading && !result && <WelcomeMessage />}
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </div>
-          </div>
-        </div>
-      </main>
+            {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+            <Button type="submit" className="w-full">
+              <LogIn className="mr-2" />
+              Sign In
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
