@@ -51,14 +51,12 @@ export default function LoginPage() {
               Demo Credentials
             </AlertDialogTitle>
             <AlertDialogDescription>
-              <div>
-                To access the application for this demo, please use the following credentials:
-                <ul className="mt-4 list-disc pl-5 space-y-1 bg-secondary p-3 rounded-md">
-                  <li><strong>Username:</strong> admin</li>
-                  <li><strong>Password:</strong> password</li>
-                </ul>
-              </div>
+              To access the application for this demo, please use the following credentials:
             </AlertDialogDescription>
+            <ul className="mt-4 list-disc pl-5 space-y-1 bg-secondary p-3 rounded-md text-sm text-muted-foreground">
+              <li><strong>Username:</strong> admin</li>
+              <li><strong>Password:</strong> password</li>
+            </ul>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogAction onClick={() => setShowDemoInfo(false)}>Understood</AlertDialogAction>
