@@ -104,9 +104,9 @@ export function Combobox({ system, value, onChange}: ComboboxProps) {
             {!isLoading && !suggestions.length && inputValue.length > 1 && <CommandEmpty>No suggestions found.</CommandEmpty>}
             {suggestions.length > 0 && (
               <CommandGroup>
-                {suggestions.map((suggestion) => (
+                {suggestions.map((suggestion, index) => (
                   <CommandItem
-                    key={suggestion}
+                    key={`${suggestion}-${index}`}
                     value={suggestion}
                     onSelect={handleSelect}
                   >
