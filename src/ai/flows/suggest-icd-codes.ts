@@ -33,15 +33,17 @@ System: {{{system}}}
 
 **Follow these steps precisely:**
 
-**Part 1: Determine the TM2 Code (if applicable)**
-1.  **Identify the Key Condition:** Analyze the original diagnosis to identify the core Ayurvedic, Siddha, or Unani condition or term.
-2.  **Determine the TM2 Code:** Based on the traditional concepts (dosha, ama, body system, etc.), determine the corresponding **ICD-11 TM2 code and name** from the LA-series. This is your first and most important mapping step.
-3.  If the system is 'ICD', you can skip this part or return a general TM code if a clear link exists.
+**Part 1: Determine the TM2 Code**
+1.  **Analyze the Diagnosis:**
+    *   If the system is traditional (Ayurveda, Unani, Siddha), identify the core traditional condition or term.
+    *   If the system is 'ICD', identify the key biomedical condition.
+2.  **Determine the TM2 Code:** Based on the analysis, determine the corresponding **ICD-11 TM2 code and name** from the LA-series. Even if the input is a modern diagnosis, find the most relevant traditional concept (e.g., a digestive disorder might map to a Vata or Pitta imbalance). This is a crucial mapping step.
 
 **Part 2: Determine the Biomedical Code**
-1.  **Take the original diagnosis and/or the TM2 code and name as input.**
-2.  **Identify the underlying condition and its biomedical equivalent.**
-3.  **Map it to the most appropriate ICD-11 Biomedicine code (MMS code).** If the input system is 'ICD', this will be the primary code.
+1.  **Analyze the Diagnosis:**
+    *   If the system is traditional, identify the underlying condition and its biomedical equivalent.
+    *   If the system is 'ICD', the diagnosis is already the biomedical equivalent.
+2.  **Map it to the most appropriate ICD-11 Biomedicine code (MMS code).**
 
 **Part 3: Final Output Generation**
 1.  **Provide Descriptions:** For the 'detailedDescription' field, provide a detailed, bulleted description of the disease. This description **must** be structured into three distinct stages: 'Early Stage', 'Intermediate Stage', and 'Advanced Stage'. Describe the typical progression and symptoms for each stage.
