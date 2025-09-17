@@ -33,9 +33,10 @@ export function Combobox({ system, value, onChange}: ComboboxProps) {
   const [open, setOpen] = React.useState(false)
   const [suggestions, setSuggestions] = React.useState<string[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [inputValue, setInputValue] = React.useState("");
 
   // The debounced value is used to trigger the API call
-  const debouncedValue = useDebounce(value, 300);
+  const debouncedValue = useDebounce(inputValue, 300);
 
   React.useEffect(() => {
     async function fetchSuggestions() {
@@ -64,11 +65,13 @@ export function Combobox({ system, value, onChange}: ComboboxProps) {
 
   const handleSelect = (currentValue: string) => {
     onChange(currentValue); // Update RHF state
+    setInputValue(currentValue);
     setOpen(false);
   }
-  
-  const handleInputChange = (inputValue: string) => {
-    onChange(inputValue); // Directly update the form state as user types
+
+  const handleInputChange = (newInputValue: string) => {
+    setInputValue(newInputValue);
+    onChange(newInputValue); // Directly update the form state as user types
     if (!open) {
       setOpen(true);
     }
@@ -83,21 +86,22 @@ export function Combobox({ system, value, onChange}: ComboboxProps) {
           role="combobox"
           aria-expanded={open}
           className="w-full justify-between"
+          onClick={() => setOpen(!open)}
         >
           <span className="truncate">{value ? value : "Select or type diagnosis..."}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-        <Command shouldFilter={false}>
-          <CommandInput 
+        <Command>
+          <CommandInput
             placeholder="Search diagnosis..."
-            value={value}
+            value={inputValue}
             onValueChange={handleInputChange}
           />
           <CommandList>
             {isLoading && <CommandEmpty>Loading...</CommandEmpty>}
-            {!isLoading && !suggestions.length && value.length > 1 && <CommandEmpty>No suggestions found.</CommandEmpty>}
+            {!isLoading && !suggestions.length && inputValue.length > 1 && <CommandEmpty>No suggestions found.</CommandEmpty>}
             {suggestions.length > 0 && (
               <CommandGroup>
                 {suggestions.map((suggestion) => (
