@@ -23,6 +23,8 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Leaf, Droplets, Scale, Shield } from "lucide-react";
 import type { SystemOption } from "@/lib/types";
+import { Combobox } from './combobox';
+
 
 const formSchema = z.object({
   patientId: z.string().min(1, "Patient ID is required."),
@@ -106,11 +108,13 @@ export function MappingForm({ onSubmit, isLoading }: MappingFormProps) {
               control={form.control}
               name="diagnosis"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                   <FormLabel>Diagnosis</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Ama Vata" {...field} />
-                  </FormControl>
+                   <Combobox
+                    system={form.watch('system')}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
                   <FormMessage />
                 </FormItem>
               )}
