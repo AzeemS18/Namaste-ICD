@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -31,26 +32,22 @@ interface ComboboxProps {
 export function Combobox({ system, value, onChange}: ComboboxProps) {
   const [open, setOpen] = React.useState(false)
   const [suggestions, setSuggestions] = React.useState<string[]>([]);
-  const [inputValue, setInputValue] = React.useState(value);
   const [isLoading, setIsLoading] = React.useState(false);
 
-  const debouncedInputValue = useDebounce(inputValue, 300);
-
-  React.useEffect(() => {
-    // When the form's value changes externally, update our input
-    setInputValue(value);
-  }, [value]);
+  // The debounced value is used to trigger the API call
+  const debouncedValue = useDebounce(value, 300);
 
   React.useEffect(() => {
     async function fetchSuggestions() {
-      if (debouncedInputValue.length < 2) {
+      // Only fetch if the popover is open and there's text
+      if (!open || debouncedValue.length < 2) {
         setSuggestions([]);
         return;
       }
       setIsLoading(true);
       try {
         const response = await suggestDiagnoses({
-          partialDiagnosis: debouncedInputValue,
+          partialDiagnosis: debouncedValue,
           system,
         });
         setSuggestions(response.suggestions || []);
@@ -62,26 +59,32 @@ export function Combobox({ system, value, onChange}: ComboboxProps) {
       }
     }
     fetchSuggestions();
-  }, [debouncedInputValue, system]);
+  }, [debouncedValue, system, open]);
 
 
   const handleSelect = (currentValue: string) => {
-    const newValue = currentValue === value ? "" : currentValue;
-    onChange(newValue); // Update RHF state
-    setInputValue(newValue);
+    onChange(currentValue); // Update RHF state
     setOpen(false);
+  }
+  
+  const handleInputChange = (inputValue: string) => {
+    onChange(inputValue); // Directly update the form state as user types
+    if (!open) {
+      setOpen(true);
+    }
   }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
+        {/* This button is just the trigger, the actual input is inside the PopoverContent */}
         <Button
           variant="outline"
           role="combobox"
           aria-expanded={open}
           className="w-full justify-between"
         >
-          <span className="truncate">{value ? value : "Select diagnosis..."}</span>
+          <span className="truncate">{value ? value : "Select or type diagnosis..."}</span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -89,29 +92,31 @@ export function Combobox({ system, value, onChange}: ComboboxProps) {
         <Command shouldFilter={false}>
           <CommandInput 
             placeholder="Search diagnosis..."
-            value={inputValue}
-            onValueChange={setInputValue}
+            value={value}
+            onValueChange={handleInputChange}
           />
           <CommandList>
             {isLoading && <CommandEmpty>Loading...</CommandEmpty>}
-            {!isLoading && !suggestions.length && inputValue.length > 1 && <CommandEmpty>No diagnosis found.</CommandEmpty>}
-            <CommandGroup>
-              {suggestions.map((suggestion) => (
-                <CommandItem
-                  key={suggestion}
-                  value={suggestion}
-                  onSelect={handleSelect}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value === suggestion ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  {suggestion}
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {!isLoading && !suggestions.length && value.length > 1 && <CommandEmpty>No suggestions found.</CommandEmpty>}
+            {suggestions.length > 0 && (
+              <CommandGroup>
+                {suggestions.map((suggestion) => (
+                  <CommandItem
+                    key={suggestion}
+                    value={suggestion}
+                    onSelect={handleSelect}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        value === suggestion ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    {suggestion}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>
