@@ -47,6 +47,7 @@ export function ResultsDisplay({ result }: ResultsDisplayProps) {
     let reportContent = `Diagnosis Mapping Report\n`;
     reportContent += `========================\n\n`;
     reportContent += `Patient ID: ${originalQuery.patientId}\n`;
+    reportContent += `Language: ${originalQuery.language}\n`;
     reportContent += `Diagnosis Entered: ${originalQuery.diagnosis}\n`;
     reportContent += `System: ${originalQuery.system}\n\n`;
     
