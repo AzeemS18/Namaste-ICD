@@ -47,8 +47,8 @@ function WelcomeMessage() {
     <div className="text-center text-muted-foreground py-12">
         <MessageSquareText className="mx-auto h-12 w-12" />
         <h2 className="text-xl font-semibold mt-4">Welcome to MediLexicon</h2>
-        <p className="mt-2">Enter a diagnosis in the form to the left to get started.</p>
-        <p>The AI will suggest ICD-11 codes for you.</p>
+        <p className="mt-2">Your smart code mapping assistant.</p>
+        <p>Enter a diagnosis to find its corresponding ICD-11 code.</p>
     </div>
   )
 }
