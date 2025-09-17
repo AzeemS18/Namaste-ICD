@@ -33,7 +33,7 @@ export const SuggestIcdCodesOutputSchema = z.object({
       code: z.string().describe('The suggested ICD-11/TM2 code.'),
       description: z.string().describe('The official ICD-11 title for the code.'),
       standard: z.string().describe('The standard the code belongs to (e.g., "ICD-11 TM2" or "ICD-11 MMS").'),
-      detailedDescription: z.string().describe('A detailed description of the disease/condition, formatted as a bulleted list.'),
+      detailedDescription: z.string().describe("A detailed, multi-stage description of the disease/condition, formatted as a bulleted list with 'Early Stage', 'Intermediate Stage', and 'Advanced Stage' sections."),
       prescription: z.string().describe('A suggested prescription including lifestyle, diet, and herbal recommendations based on the traditional medicine system, formatted as a multi-line text with structured sections.'),
     })
   ).describe('An array of suggested ICD-11 codes, ideally containing both a TM2 and an MMS code.'),

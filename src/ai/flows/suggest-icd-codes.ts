@@ -44,7 +44,7 @@ System: {{{system}}}
 3.  **Map it to the most appropriate ICD-11 Biomedicine code (MMS code).** If the input system is 'ICD', this will be the primary code.
 
 **Part 3: Final Output Generation**
-1.  **Provide Descriptions:** Provide a brief, bulleted description of the condition from the perspective of each system (TM2 and MMS).
+1.  **Provide Descriptions:** For the 'detailedDescription' field, provide a detailed, bulleted description of the disease. This description **must** be structured into three distinct stages: 'Early Stage', 'Intermediate Stage', and 'Advanced Stage'. Describe the typical progression and symptoms for each stage.
 2.  **Suggest Recommendations:** Based on the traditional medicine system (if not 'ICD'), provide structured lifestyle, dietary, herbal/pharmacological, and therapeutic recommendations. If the system is 'ICD', this can be a general wellness note.
 
 
