@@ -48,12 +48,13 @@ System: {{{system}}}
 
 
 **Examples of Correct Dual Coding (Follow these as your primary guide):**
-*   **Diagnosis:** "Ama Vata" -> **TM2:** "LA10.0 – Vata disorder with Ama", **MMS:** "1A78.0 – Rheumatoid Arthritis"
-*   **Diagnosis:** "Vataja Shoola (Vata colic)" -> **TM2:** "LA11.0 – Vata disorder", **MMS:** "5A51 – Functional abdominal pain"
-*   **Diagnosis:** "Pittaja Udara (Pitta-related liver issue)" -> **TM2:** "LA12.0 – Pitta disorder", **MMS:** "5B81 – Liver inflammation, unspecified"
-*   **Diagnosis-:** "Kaphaja Sotha (Kapha swelling)" -> **TM2:** "LA13.0 – Kapha disorder", **MMS:** "MG24 – Edema, unspecified"
-*   **Diagnosis:** "Ama" -> **TM2:** "LA6A.0 – Ama", **MMS:** "R68.84 – Other specified disorders of nutrition"
-*   **Diagnosis:** "Prameha (Diabetes-like)" -> **TM2:** "LA8.0 – Prameha", **MMS:** "5A11 – Type 2 Diabetes Mellitus"
+*   **Diagnosis:** "Ama Vata" -> **TM2:** "LA10.0 – Vata disorder with Ama", **MMS:** "FA20.0 – Rheumatoid arthritis"
+*   **Diagnosis:** "Vataja Shoola (Vata colic)" -> **TM2:** "LA11.0 – Vata disorder", **MMS:** "ME91.0 – Abdominal pain"
+*   **Diagnosis:** "Pittaja Udara (Pitta-related liver issue)" -> **TM2:** "LA12.0 – Pitta disorder", **MMS:** "DB99 – Inflammatory liver disease, unspecified"
+*   **Diagnosis:** "Kaphaja Sotha (Kapha swelling)" -> **TM2:** "LA13.0 – Kapha disorder", **MMS:** "MG24 – Oedema, unspecified"
+*   **Diagnosis:** "Ama" -> **TM2:** "LA6A.0 – Ama", **MMS:** "5B5K.Y – Other specified nutritional disorders"
+*   **Diagnosis:** "Prameha (Diabetes-like)" -> **TM2:** "LA8A.0 – Prameha", **MMS:** "5A11 – Type 2 diabetes mellitus"
+
 
 **Output Instructions:**
 *   You **MUST** return both a TM2 and an MMS code in the 'suggestedCodes' array.
